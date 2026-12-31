@@ -44,7 +44,11 @@ export default function GameRoom() {
     questionsData: [],
   };
 
-  const [roomCode,    setRoomCode]    = useState(null);
+  const [roomCode] = useState(() => {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return (100000 + (buf[0] % 900000)).toString();
+  });
   const [players,     setPlayers]     = useState([]);
   const [isStarting,  setIsStarting]  = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -86,12 +90,7 @@ export default function GameRoom() {
   }, [playLobby, stopLobby]);
 
   useEffect(() => {
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    const code = (100000 + (buf[0] % 900000)).toString();
-    setRoomCode(code);
-
-    const createRoom = () => socket.emit("create_room", code);
+    const createRoom = () => socket.emit("create_room", roomCode);
 
     if (socket.connected) {
       createRoom();
@@ -132,7 +131,7 @@ export default function GameRoom() {
       socket.off("player_joined");
       socket.off("team_updated");
     };
-  }, []);
+  }, [roomCode]);
 
   const activeTeams = PRESET_TEAMS.slice(0, teamCount).map((t, i) => ({
     ...t,

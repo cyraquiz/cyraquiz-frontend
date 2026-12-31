@@ -6,11 +6,6 @@ import { OPTION_BG, OPTION_SHADOW, OPTION_LETTER } from "../constants/game";
 import "../styles/GhostMode.css";
 
 /* ── helpers ── */
-function formatDate(ts) {
-  const d = new Date(ts);
-  return d.toLocaleDateString("es-MX", { day: "numeric", month: "short", year: "numeric" });
-}
-
 function totalPossible(questions) {
   return questions.reduce((s, q) => s + (q.points || 0), 0);
 }
@@ -361,11 +356,13 @@ export default function GhostMode() {
   const [active,    setActive]    = useState(null);   // current save being played
   const [lastScore, setLastScore] = useState(0);
   const [lastTotal, setLastTotal] = useState(0);
+  const [playRunId, setPlayRunId] = useState(0);
 
   const refreshSaves = () => setSaves(loadGhostSaves());
 
   const handlePlay = (save) => {
     setActive(save);
+    setPlayRunId(id => id + 1);
     setView("playing");
   };
 
@@ -386,11 +383,12 @@ export default function GhostMode() {
     // reload save from storage (attempts updated)
     const fresh = loadGhostSaves().find(s => s.id === active.id);
     setActive(fresh || active);
+    setPlayRunId(id => id + 1);
     setView("playing");
   };
 
   if (view === "playing" && active) {
-    return <PlayView key={active.id + "-" + Date.now()} save={active} onDone={handleDone} />;
+    return <PlayView key={`${active.id}-${playRunId}`} save={active} onDone={handleDone} />;
   }
 
   if (view === "results") {

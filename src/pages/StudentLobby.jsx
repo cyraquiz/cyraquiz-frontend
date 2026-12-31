@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useRef } from "react";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { socket } from "../socket";
@@ -18,7 +18,8 @@ export default function StudentLobby() {
   const [phase,     setPhase]     = useState("waiting");
   const [teams,     setTeams]     = useState([]);
   const [myTeam,    setMyTeam]    = useState(null);
-  const [autoAssign, setAutoAssign] = useState(false);
+  const autoAssignRef = useRef(false);
+  const startTimerRef = useRef(null);
 
   useEffect(() => {
     if (!socket.connected) socket.connect();
@@ -32,7 +33,8 @@ export default function StudentLobby() {
 
     const handleGameStart = () => {
       setPhase("starting");
-      setTimeout(() => navigate(`/game/${pin}`, { state: { name: myName } }), 900);
+      if (startTimerRef.current) window.clearTimeout(startTimerRef.current);
+      startTimerRef.current = window.setTimeout(() => navigate(`/game/${pin}`, { state: { name: myName } }), 900);
     };
 
     const handleLateJoin = () => {
@@ -41,7 +43,7 @@ export default function StudentLobby() {
 
     const handleTeamsConfigured = ({ teams: t, autoAssign: auto }) => {
       setTeams(t);
-      setAutoAssign(auto);
+      autoAssignRef.current = !!auto;
       if (!auto) {
         setPhase("team_select");
       }
@@ -53,7 +55,7 @@ export default function StudentLobby() {
       const found = t.find(team => team.players.includes(myName));
       if (found) {
         setMyTeam(found);
-        if (autoAssign) setPhase("team_confirmed");
+        if (autoAssignRef.current) setPhase("team_confirmed");
       }
     };
 
@@ -63,13 +65,17 @@ export default function StudentLobby() {
     socket.on("team_updated",      handleTeamUpdated);
 
     return () => {
+      if (startTimerRef.current) {
+        window.clearTimeout(startTimerRef.current);
+        startTimerRef.current = null;
+      }
       socket.off("connect",         joinRoom);
       socket.off("game_started",    handleGameStart);
       socket.off("new_question",    handleLateJoin);
       socket.off("teams_configured", handleTeamsConfigured);
       socket.off("team_updated",    handleTeamUpdated);
     };
-  }, [pin, navigate, myName, avatarSeed, autoAssign]);
+  }, [pin, navigate, myName, avatarSeed]);
 
   const handleJoinTeam = (team) => {
     socket.emit("join_team", { roomCode: pin, playerName: myName, teamId: team.id });

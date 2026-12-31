@@ -4,6 +4,7 @@ import { X, Mail, Lock, Eye, EyeOff, CheckCircle, AlertCircle, KeyRound } from "
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { apiFetch } from "../../utils/api";
+import { devError } from "../../utils/logger";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./AuthModal.css";
 
@@ -108,7 +109,7 @@ export default function AuthModal() {
         setError(data.error || "Credenciales incorrectas");
       }
     } catch (err) {
-      console.error(err);
+      devError(err);
       setError("No se pudo conectar con el servidor.");
     } finally {
       setIsLoading(false);
@@ -150,7 +151,7 @@ export default function AuthModal() {
         setError(data.error || "Error al registrar usuario");
       }
     } catch (err) {
-      console.error(err);
+      devError(err);
       setError("No se pudo conectar con el servidor.");
     } finally {
       setIsLoading(false);

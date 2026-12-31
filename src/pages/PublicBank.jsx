@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import {
@@ -6,6 +6,7 @@ import {
   Download, Loader2, X, RefreshCw,
 } from "lucide-react";
 import { apiFetch } from "../utils/api";
+import { devError } from "../utils/logger";
 import { useAuth } from "../context/AuthContext";
 import { Toast } from "../components/common/Toast";
 import "../styles/PublicBank.css";
@@ -47,10 +48,10 @@ export default function PublicBank() {
   const [cloning,    setCloning]    = useState(null);
   const [toast,      setToast]      = useState(null);
 
-  const showToast = (message, type = "success") =>
-    setToast({ message, type, id: Date.now() });
+  const showToast = useCallback((message, type = "success") =>
+    setToast({ message, type, id: Date.now() }), []);
 
-  const fetchBank = async () => {
+  const fetchBank = useCallback(async () => {
     setLoading(true);
     try {
       const res = await apiFetch("/quizzes/public");
@@ -71,14 +72,14 @@ export default function PublicBank() {
         showToast("Error al cargar el banco", "error");
       }
     } catch (err) {
-      console.error("[PublicBank] fetchBank:", err);
+      devError("[PublicBank] fetchBank:", err);
       showToast("Error al cargar el banco", "error");
     } finally {
       setLoading(false);
     }
-  };
+  }, [showToast]);
 
-  useEffect(() => { fetchBank(); }, []);
+  useEffect(() => { fetchBank(); }, [fetchBank]);
 
   const handleClone = async (quiz) => {
     if (!getUser().token) { navigate("/"); return; }
@@ -92,7 +93,7 @@ export default function PublicBank() {
         showToast(data.error || "Error al importar", "error");
       }
     } catch (err) {
-      console.error("[PublicBank] handleClone:", err);
+      devError("[PublicBank] handleClone:", err);
       showToast("Error de conexión", "error");
     } finally {
       setCloning(null);

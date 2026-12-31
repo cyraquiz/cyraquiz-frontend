@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Trophy, Star, Download, BarChart2 } from "lucide-react";
@@ -38,6 +38,7 @@ export default function Podium() {
   const [isTripleTie,   setIsTripleTie]   = useState(false);
   const hasStartedRef   = useRef(false);
   const confettiRafRef  = useRef(null);
+  const timersRef       = useRef([]);
 
   // Team mode
   const [teamResults,   setTeamResults]   = useState(null); // array of teams or null
@@ -61,8 +62,35 @@ export default function Podium() {
       stopVictory1();
       stopVictory2();
       if (confettiRafRef.current) cancelAnimationFrame(confettiRafRef.current);
+      timersRef.current.forEach(clearTimeout);
+      timersRef.current = [];
     };
   }, [stopDrumroll, stopVictory1, stopVictory2]);
+
+  const triggerConfetti = useCallback(() => {
+    const duration = 3500;
+    const end = Date.now() + duration;
+    const frame = () => {
+      confetti({ particleCount: 5, angle: 60,  spread: 55, origin: { x: 0 }, colors: ["#F0BC38", "#ffffff", "#5A0E24"] });
+      confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ["#F0BC38", "#ffffff", "#5A0E24"] });
+      if (Date.now() < end) {
+        confettiRafRef.current = requestAnimationFrame(frame);
+      }
+    };
+    confettiRafRef.current = requestAnimationFrame(frame);
+  }, []);
+
+  const startAnimation = useCallback((tieDetected) => {
+    timersRef.current.push(setTimeout(() => setStep(1), 3000));
+
+    if (tieDetected) {
+      timersRef.current.push(setTimeout(() => setStep(1.5), 5000));
+      timersRef.current.push(setTimeout(() => { setStep(3); triggerConfetti(); }, 8000));
+    } else {
+      timersRef.current.push(setTimeout(() => setStep(2), 6000));
+      timersRef.current.push(setTimeout(() => { setStep(3); triggerConfetti(); }, 10000));
+    }
+  }, [triggerConfetti]);
 
   useEffect(() => {
     let retryId = null;
@@ -129,19 +157,7 @@ export default function Podium() {
       socket.off("final_results", handleResults);
       socket.off("team_results",  handleTeamResults);
     };
-  }, []);
-
-  const startAnimation = (tieDetected) => {
-    setTimeout(() => setStep(1), 3000);
-
-    if (tieDetected) {
-      setTimeout(() => setStep(1.5), 5000);
-      setTimeout(() => { setStep(3); triggerConfetti(); }, 8000);
-    } else {
-      setTimeout(() => setStep(2), 6000);
-      setTimeout(() => { setStep(3); triggerConfetti(); }, 10000);
-    }
-  };
+  }, [roomCode, hostToken, startAnimation]);
 
   useEffect(() => {
     if (step === 0) {
@@ -149,11 +165,11 @@ export default function Podium() {
     } else if (step === 1) {
       pauseDrumroll();
       playThird();
-      setTimeout(() => playDrumroll(), 2000);
+      timersRef.current.push(setTimeout(() => playDrumroll(), 2000));
     } else if (step === 2) {
       pauseDrumroll();
       playSecond();
-      setTimeout(() => playDrumroll(), 2000);
+      timersRef.current.push(setTimeout(() => playDrumroll(), 2000));
     } else if (step === 3) {
       stopDrumroll();
       playVictory1();
@@ -161,19 +177,6 @@ export default function Podium() {
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [step]);
-
-  const triggerConfetti = () => {
-    const duration = 3500;
-    const end = Date.now() + duration;
-    const frame = () => {
-      confetti({ particleCount: 5, angle: 60,  spread: 55, origin: { x: 0 }, colors: ["#F0BC38", "#ffffff", "#5A0E24"] });
-      confetti({ particleCount: 5, angle: 120, spread: 55, origin: { x: 1 }, colors: ["#F0BC38", "#ffffff", "#5A0E24"] });
-      if (Date.now() < end) {
-        confettiRafRef.current = requestAnimationFrame(frame);
-      }
-    };
-    confettiRafRef.current = requestAnimationFrame(frame);
-  };
 
   const isThirdVisible  = (step >= 1 && !isTripleTie) || step >= 3;
   const isSecondVisible = step >= 2;

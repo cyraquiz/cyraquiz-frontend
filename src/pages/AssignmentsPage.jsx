@@ -6,6 +6,7 @@ import {
   X, Copy, Check, Trash2, AlertCircle,
 } from "lucide-react";
 import { apiFetch } from "../utils/api";
+import { devError } from "../utils/logger";
 import { Toast } from "../components/common/Toast";
 import "../styles/AssignmentsPage.css";
 
@@ -36,7 +37,7 @@ export default function AssignmentsPage() {
       })
       .catch(() => showToast("Error al cargar tareas", "error"))
       .finally(() => setLoading(false));
-  }, []);
+  }, [showToast]);
 
   const toggleOpen = async (id) => {
     if (openId === id) { setOpenId(null); return; }
@@ -48,7 +49,7 @@ export default function AssignmentsPage() {
       const data = await res.json();
       setSubmissions((prev) => ({ ...prev, [id]: data.submissions || [] }));
     } catch (err) {
-      console.error("[AssignmentsPage] loadSubmissions:", err);
+      devError("[AssignmentsPage] loadSubmissions:", err);
       showToast("Error al cargar respuestas", "error");
     } finally {
       setLoadingSubs(null);
@@ -64,7 +65,7 @@ export default function AssignmentsPage() {
         showToast("Tarea eliminada");
       }
     } catch (err) {
-      console.error("[AssignmentsPage] handleDelete:", err);
+      devError("[AssignmentsPage] handleDelete:", err);
       showToast("Error al eliminar", "error");
     } finally {
       setDeleteId(null);

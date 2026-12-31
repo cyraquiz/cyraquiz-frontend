@@ -74,9 +74,9 @@ export default function HostGame() {
   const navigate     = useNavigate();
 
   const quizData        = location.state?.quizData;
-  const players         = location.state?.players || [];
+  const players         = useMemo(() => location.state?.players || [], [location.state?.players]);
   const hostToken       = location.state?.hostToken;
-  const questionsList   = quizData?.questions || quizData?.questionsData || [];
+  const questionsList   = useMemo(() => quizData?.questions || quizData?.questionsData || [], [quizData]);
   const questionMusicUrl = location.state?.questionMusic || "/question.mp3";
   const speedMode          = location.state?.speedMode        || false;
   const examMode           = location.state?.examMode         || false;
@@ -109,7 +109,6 @@ export default function HostGame() {
   const [videoPhase,           setVideoPhase]           = useState(videoMode ? "playing" : "idle");
 
   // Tournament state
-  const [bracket,              setBracket]              = useState([]);
   const [roundResults,         setRoundResults]         = useState(null); // null = no round over yet
   const [currentTRound,        setCurrentTRound]        = useState(1);
   const [questionsInRound,     setQuestionsInRound]     = useState(0);
@@ -270,7 +269,7 @@ export default function HostGame() {
       socket.off("update_stats",        onUpdateStats);
       socket.off("update_text_answers", onUpdateTextAnswers);
     };
-  }, [currentQuestionIndex, startCountdown, roomCode, activeQuestionsList, videoMode, videoPhase]);
+  }, [currentQuestionIndex, startCountdown, roomCode, activeQuestionsList, videoMode, videoPhase, hostToken, speedMode, tournamentMode]);
 
   // ─── Timer ──────────────────────────────────────────
   useEffect(() => {
@@ -386,7 +385,7 @@ export default function HostGame() {
 
     return () => {
       if (videoPlayerRef.current?.destroy) {
-        try { videoPlayerRef.current.destroy(); } catch {}
+        try { videoPlayerRef.current.destroy(); } catch { /* ignore YT player error */ }
         videoPlayerRef.current = null;
       }
     };
@@ -402,7 +401,7 @@ export default function HostGame() {
       let t;
       try { t = videoPlayerRef.current.getCurrentTime(); } catch { return; }
       if (t >= nextQ.timestamp) {
-        try { videoPlayerRef.current.pauseVideo(); } catch {}
+        try { videoPlayerRef.current.pauseVideo(); } catch { /* ignore YT player error */ }
         const qIdx = videoQIndexRef.current;
         videoQIndexRef.current++;
         setCurrentQuestionIndex(qIdx);
@@ -421,7 +420,7 @@ export default function HostGame() {
       if (isLast) {
         handleNextRef.current?.();
       } else {
-        try { videoPlayerRef.current?.playVideo(); } catch {}
+        try { videoPlayerRef.current?.playVideo(); } catch { /* ignore YT player error */ }
         setIsShowingResult(false);
         setVideoPhase("playing");
       }
@@ -432,17 +431,14 @@ export default function HostGame() {
   // ─── Tournament socket listeners ──────────────────────
   useEffect(() => {
     if (!tournamentMode) return;
-    const onBracket = ({ bracket: b, round, questionsPerRound: qpr }) => {
-      setBracket(b);
+    const onBracket = ({ round }) => {
       setCurrentTRound(round);
     };
     const onRoundOver = (data) => {
       setRoundResults(data);
       if (data.isChampion) { setIsChampion(true); setChampion(data.champion); }
-      else { setBracket(data.nextBracket); }
     };
-    const onNextRound = ({ bracket: b, round }) => {
-      setBracket(b);
+    const onNextRound = ({ round }) => {
       setCurrentTRound(round);
       setRoundResults(null);
       setQuestionsInRound(0);
@@ -1029,7 +1025,7 @@ export default function HostGame() {
                     const pb = b.correctPct ?? 101;
                     return pa - pb;
                   })
-                  .map((p, i) => {
+                  .map((p) => {
                     const pct = p.correctPct;
                     const level = pct === null ? "na" : pct < 40 ? "hard" : pct < 70 ? "medium" : "easy";
                     const emoji = { easy: "🟢", medium: "🟡", hard: "🔴", na: "⚪" }[level];

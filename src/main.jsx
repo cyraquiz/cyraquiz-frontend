@@ -48,6 +48,8 @@ const StudentAssignment  = lazyWithReload(() => import("./pages/StudentAssignmen
 const AssignmentsPage    = lazyWithReload(() => import("./pages/AssignmentsPage.jsx"));
 const ResetPassword      = lazyWithReload(() => import("./pages/ResetPassword.jsx"));
 
+sessionStorage.removeItem("chunk_reload");
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>

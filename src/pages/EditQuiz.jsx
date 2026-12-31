@@ -20,6 +20,7 @@ import {
 import { CSS } from "@dnd-kit/utilities";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch, apiUpload } from "../utils/api";
+import { devError } from "../utils/logger";
 import { Toast } from "../components/common/Toast";
 import { Spinner } from "../components/common/Spinner";
 import "../styles/EditQuiz.css";
@@ -250,7 +251,7 @@ export default function EditQuiz() {
         return updated;
       });
     } catch (err) {
-      console.error("[EditQuiz] uploadImage:", err);
+      devError("[EditQuiz] uploadImage:", err);
       showToast("Error de red al subir imagen", "error");
     } finally {
       setUploadingIndex(null);
@@ -430,7 +431,7 @@ export default function EditQuiz() {
         setAiPreview(withUids);
         if (!withUids.length) showToast("No se encontraron preguntas en el PDF.", "error");
       } catch (err) {
-        console.error(err);
+        devError(err);
         showToast("Error de conexión al subir PDF", "error");
       } finally {
         setAiLoading(false);
@@ -501,7 +502,7 @@ export default function EditQuiz() {
       }
       return false;
     } catch (err) {
-      console.error("[EditQuiz] saveQuiz:", err);
+      devError("[EditQuiz] saveQuiz:", err);
       showToast("Error de conexión con el servidor", "error");
       return false;
     }
