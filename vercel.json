@@ -14,7 +14,7 @@
         { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains; preload" },
         {
           "key": "Content-Security-Policy",
-          "value": "default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://kuvtsmaoolgudvalwhzp.supabase.co https://i.ytimg.com; connect-src 'self' https://cyraquiz.onrender.com wss://cyraquiz.onrender.com https://cyraquiz-backend.onrender.com wss://cyraquiz-backend.onrender.com https://kuvtsmaoolgudvalwhzp.supabase.co; media-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
+          "value": "default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; img-src 'self' data: blob: https://i.ytimg.com https://cyraquiz-backend.onrender.com; connect-src 'self' https://cyraquiz-backend.onrender.com wss://cyraquiz-backend.onrender.com; media-src 'self'; frame-src https://www.youtube.com https://www.youtube-nocookie.com; frame-ancestors 'none'; object-src 'none'; base-uri 'self'; form-action 'self'; upgrade-insecure-requests;"
         }
       ]
     },
