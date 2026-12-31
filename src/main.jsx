@@ -8,6 +8,7 @@ import { AuthProvider } from "./context/AuthContext.jsx";
 import AuthModal from "./components/auth/AuthModal.jsx";
 import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 import { SocketBanner } from "./components/common/SocketBanner.jsx";
+import RouteMeta from "./components/common/RouteMeta.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 import { Spinner } from "./components/common/Spinner.jsx";
 
@@ -49,6 +50,7 @@ ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <AuthProvider>
       <BrowserRouter>
+        <RouteMeta />
         <a href="#main-content" className="skip-link">Saltar al contenido</a>
         <Suspense fallback={<Spinner />}>
           <Routes>
