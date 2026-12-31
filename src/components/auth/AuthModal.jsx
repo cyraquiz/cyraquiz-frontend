@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Mail, Lock, Eye, EyeOff, CheckCircle, AlertCircle, KeyRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
@@ -21,6 +21,16 @@ export default function AuthModal() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isSlowServer, setIsSlowServer] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsSlowServer(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setIsSlowServer(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
 
   const resetForm = () => {
     setEmail("");
@@ -329,7 +339,9 @@ export default function AuthModal() {
                   {isLoading ? (
                     <span className="auth-loading">
                       <div className="auth-spinner" />
-                      {authMode === 'login' ? 'Ingresando...'
+                      {isSlowServer
+                        ? 'Despertando servidor...'
+                        : authMode === 'login' ? 'Ingresando...'
                         : authMode === 'register' ? 'Registrando...'
                         : 'Enviando...'}
                     </span>

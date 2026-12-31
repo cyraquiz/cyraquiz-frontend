@@ -442,7 +442,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   opacity: 0.35;
 }
 
@@ -804,7 +804,7 @@
   border-radius: 10px;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.2s ease;
+  transition: transform 0.2s ease, opacity 0.2s ease, background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease, box-shadow 0.2s ease;
 }
 
 .host-modal-close:hover {
@@ -924,7 +924,7 @@
   color: var(--text-muted);
   cursor: pointer;
   border-radius: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -1508,7 +1508,7 @@
   font-family: var(--font-heading, sans-serif);
   color: oklch(0.50 0.18 300);
   cursor: pointer;
-  transition: all 0.13s;
+  transition: transform 0.13s, opacity 0.13s, background-color 0.13s, border-color 0.13s, color 0.13s, box-shadow 0.13s;
 }
 .host-ai-count-chip--active {
   background: oklch(0.55 0.22 300);
@@ -1555,7 +1555,7 @@
   font-family: var(--font-heading, sans-serif);
   color: oklch(0.52 0.16 300);
   cursor: pointer;
-  transition: all 0.13s;
+  transition: transform 0.13s, opacity 0.13s, background-color 0.13s, border-color 0.13s, color 0.13s, box-shadow 0.13s;
 }
 .host-ai-type-chip--active {
   background: oklch(0.55 0.22 300);

@@ -103,33 +103,38 @@ export default function GameController() {
     };
   }, [gameState]);
 
-  // While in "result" state, poll the server every 1.5 s so that if
-  // final_results was missed (timing/socket issue) we get it on rejoin.
+  // Single fallback while in "result" state: waits 3.5 s so normal Socket.IO
+  // transitions cause zero extra requests, then polls /game-state/:pin every 4 s.
   useEffect(() => {
     if (gameState !== "result") return;
-    const id = setInterval(() => {
-      socket.emit("join_room", { roomCode: pin, playerName: myName });
-    }, 1500);
-    return () => clearInterval(id);
-  }, [gameState, pin, myName]);
+    let active = true;
+    let intervalId = null;
 
-  // HTTP polling fallback — completely independent of Socket.IO.
-  // Polls /game-state/:pin every 2 s while in "result" state.
-  // If game is over, calls onFinalResults directly.
-  useEffect(() => {
-    if (gameState !== "result") return;
-    const id = setInterval(async () => {
+    const poll = async () => {
+      if (!active || hasGameOverRef.current) return;
+      if (!socket.connected) socket.connect();
       try {
         const res = await apiFetch(`/game-state/${pin}`);
-        if (!res.ok) return;
+        if (!res.ok || !active) return;
         const data = await res.json();
         if (data.status === "over" && Array.isArray(data.players) && finalResultsHandlerRef.current) {
           finalResultsHandlerRef.current(data.players);
           if (Array.isArray(data.teams)) setTeamResults(data.teams);
         }
       } catch { /* ignorar errores de red */ }
-    }, 2000);
-    return () => clearInterval(id);
+    };
+
+    const startTimer = window.setTimeout(() => {
+      if (!active || hasGameOverRef.current) return;
+      poll();
+      intervalId = window.setInterval(poll, 4000);
+    }, 3500);
+
+    return () => {
+      active = false;
+      window.clearTimeout(startTimer);
+      if (intervalId !== null) window.clearInterval(intervalId);
+    };
   }, [gameState, pin]);
 
   // Game events

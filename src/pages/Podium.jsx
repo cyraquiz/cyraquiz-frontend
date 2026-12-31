@@ -47,7 +47,7 @@ export default function Podium() {
   const [playThird]                          = useSound("/tercer.mp3",  { volume: 0.7 });
   const [playSecond]                         = useSound("/segundo.mp3", { volume: 0.7 });
   const [playVictory1, { stop: stopVictory1 }] = useSound("/win.mp3",    { volume: 0.7 });
-  const [playVictory2, { stop: stopVictory2 }] = useSound("/aplauso.wav",{ volume: 0.7 });
+  const [playVictory2, { stop: stopVictory2 }] = useSound("/aplauso.m4a",{ volume: 0.7 });
 
   useEffect(() => {
     const prev = document.body.style.background;

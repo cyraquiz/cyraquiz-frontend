@@ -130,27 +130,29 @@ export default function HostGame() {
   const videoQIndexRef = useRef(0);
   const handleNextRef  = useRef(null);
 
-  const [playCountdown, { stop: stopCountdown }] = useSound("/countdown.wav",  { volume: 0.6 });
+  const [playCountdown, { stop: stopCountdown }] = useSound("/countdown.m4a",  { volume: 0.6 });
   const [playResultSound]                        = useSound("/result.mp3",      { volume: 0.7 });
 
-  // Four music tracks — all hooks always called (Rules of Hooks)
-  const [playM1, { stop: stopM1 }] = useSound("/question.mp3", { volume: 0.4, loop: true });
-  const [playM2, { stop: stopM2 }] = useSound("/lobby.mp3",    { volume: 0.35, loop: true });
-  const [playM3, { stop: stopM3 }] = useSound("/music-arcade.mp3", { volume: 0.4, loop: true });
-  const [playM4, { stop: stopM4 }] = useSound("/music-retro.mp3",  { volume: 0.4, loop: true });
+  const hasQuestionMusic = !videoMode && !!questionMusicUrl && questionMusicUrl !== "none";
+  const [playSelectedMusic, { stop: stopSelectedMusic }] = useSound(
+    hasQuestionMusic ? questionMusicUrl : "/result.mp3",
+    {
+      volume: questionMusicUrl === "/lobby.m4a" ? 0.35 : 0.4,
+      loop: true,
+      soundEnabled: hasQuestionMusic,
+      preload: hasQuestionMusic,
+    }
+  );
 
   const playQuestionMusic = useCallback(() => {
-    stopM1(); stopM2(); stopM3(); stopM4();
-    if (questionMusicUrl === "none")               return;
-    if (questionMusicUrl === "/lobby.mp3")         { playM2(); return; }
-    if (questionMusicUrl === "/music-arcade.mp3")  { playM3(); return; }
-    if (questionMusicUrl === "/music-retro.mp3")   { playM4(); return; }
-    playM1();
-  }, [questionMusicUrl, playM1, playM2, playM3, playM4, stopM1, stopM2, stopM3, stopM4]);
+    stopSelectedMusic();
+    if (!hasQuestionMusic) return;
+    playSelectedMusic();
+  }, [hasQuestionMusic, playSelectedMusic, stopSelectedMusic]);
 
   const stopQuestionMusic = useCallback(() => {
-    stopM1(); stopM2(); stopM3(); stopM4();
-  }, [stopM1, stopM2, stopM3, stopM4]);
+    stopSelectedMusic();
+  }, [stopSelectedMusic]);
 
   const nextLocked      = useRef(false);
   const cancelModalRef  = useFocusTrap(showCancelModal);

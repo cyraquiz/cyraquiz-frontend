@@ -14,7 +14,7 @@ function Spinner() {
 
 const MUSIC_PRESETS = [
   { id: "/question.mp3",    label: "Clásica",    icon: "🎵" },
-  { id: "/lobby.mp3",       label: "Lobby",      icon: "🎶" },
+  { id: "/lobby.m4a",       label: "Lobby",      icon: "🎶" },
   { id: "/music-arcade.mp3",label: "Arcade",     icon: "⚡" },
   { id: "/music-retro.mp3", label: "Retro",      icon: "🎸" },
   { id: "none",             label: "Sin música", icon: "🔇" },
@@ -75,7 +75,7 @@ export default function GameRoom() {
   const [teamsConfirmed,   setTeamsConfirmed]   = useState(false);
   const [playerTeams,      setPlayerTeams]      = useState({}); // playerName -> {name, color}
 
-  const [playLobby, { stop: stopLobby }] = useSound("/lobby.mp3", {
+  const [playLobby, { stop: stopLobby }] = useSound("/lobby.m4a", {
     volume: 0.4,
     loop: true,
   });
