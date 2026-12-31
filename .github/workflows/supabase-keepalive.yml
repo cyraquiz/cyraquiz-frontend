@@ -14,8 +14,8 @@ jobs:
         run: |
           STATUS=$(curl -s -o /dev/null -w "%{http_code}" \
             "https://kuvtsmaoolgudvalwhzp.supabase.co/rest/v1/quizzes?select=id&limit=1" \
-            -H "apikey: sb_publishable_bviUjH2_nf3_hdwxgu5VJw_GvBbLD2r" \
-            -H "Authorization: Bearer sb_publishable_bviUjH2_nf3_hdwxgu5VJw_GvBbLD2r")
+            -H "apikey: ${{ secrets.SUPABASE_ANON_KEY }}" \
+            -H "Authorization: Bearer ${{ secrets.SUPABASE_ANON_KEY }}")
           echo "Supabase response: $STATUS"
           if [ "$STATUS" != "200" ]; then
             echo "Error: Supabase respondió con status $STATUS"
@@ -26,4 +26,4 @@ jobs:
       - name: Ping backend Render
         run: |
           curl -s -o /dev/null -w "Render status: %{http_code}\n" \
-            https://cyraquiz.onrender.com || true
+            https://cyraquiz-backend.onrender.com || true

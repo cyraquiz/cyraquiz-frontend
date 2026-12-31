@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import { ArrowLeft, Download, Users, CheckCircle2, Clock, BarChart2 } from "lucide-react";
 import { apiFetch } from "../utils/api";
 import { getAvatarSrc } from "../utils/avatars";
+import { sanitizeCsvCell } from "../utils/exportCsv";
 import "../styles/Reports.css";
 
 const EASE = [0.16, 1, 0.3, 1];
@@ -31,8 +32,8 @@ function exportCSV(players, questions) {
       ...answers.map(a => a ? a.timeTaken : "—"),
     ];
   });
-  const csv = [header, ...rows].map(r => r.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
-  const blob = new Blob(["﻿" + csv], { type: "text/csv;charset=utf-8;" });
+  const csv = [header, ...rows].map(r => r.map(sanitizeCsvCell).join(",")).join("\n");
+  const blob = new Blob(["\uFEFF" + csv], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;

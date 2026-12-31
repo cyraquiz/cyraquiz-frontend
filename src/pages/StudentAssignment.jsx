@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, AlertCircle, ChevronRight, User, BookOpen } from "lucide-react";
+import { resolveServerUrl } from "../utils/url";
 import "../styles/StudentAssignment.css";
 
-const API = import.meta.env.VITE_API_URL;
+const API = resolveServerUrl();
 
 function gradeAnswer(q, given) {
   if (!q.answer || ["poll", "scale"].includes(q.type)) return null;

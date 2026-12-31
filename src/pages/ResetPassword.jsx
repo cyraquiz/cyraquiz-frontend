@@ -25,6 +25,7 @@ export default function ResetPassword() {
     if (token && type === "recovery") {
       setAccessToken(token);
       setIsValidToken(true);
+      window.history.replaceState(null, "", window.location.pathname + window.location.search);
     } else {
       setIsValidToken(false);
     }

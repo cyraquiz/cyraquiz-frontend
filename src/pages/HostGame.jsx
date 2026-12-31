@@ -17,6 +17,10 @@ function extractYouTubeId(url) {
   return m ? m[1] : null;
 }
 
+function isSafeDrawingDataUrl(src) {
+  return typeof src === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(src);
+}
+
 const WC_COLORS = [
   "oklch(0.75 0.20 25)",
   "oklch(0.72 0.19 55)",
@@ -290,7 +294,10 @@ export default function HostGame() {
 
   // ─── Draw It drawings ────────────────────────────────
   useEffect(() => {
-    const onDrawing = (drawing) => setDrawings(prev => [...prev, drawing]);
+    const onDrawing = (drawing) => {
+      if (!isSafeDrawingDataUrl(drawing?.imageData)) return;
+      setDrawings(prev => [...prev, drawing]);
+    };
     socket.on("drawing_received", onDrawing);
     return () => socket.off("drawing_received", onDrawing);
   }, []);
@@ -812,7 +819,7 @@ export default function HostGame() {
             )}
             {(isShowingResult || drawings.length > 0) && (
               <div className="hg-draw-gallery">
-                {drawings.map((d, i) => (
+                {drawings.filter((d) => isSafeDrawingDataUrl(d.imageData)).map((d, i) => (
                   <motion.div
                     key={i}
                     className="hg-draw-card"
