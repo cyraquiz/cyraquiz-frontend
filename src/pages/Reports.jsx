@@ -121,7 +121,7 @@ export default function Reports() {
         </button>
       </header>
 
-      <main className="rp-main">
+      <main className="rp-main" id="main-content">
 
         {/* Summary cards */}
         <motion.section

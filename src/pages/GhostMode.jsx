@@ -34,7 +34,7 @@ function ListView({ saves, onPlay, onDelete, onBack }) {
         </div>
       </header>
 
-      <main className="gm-list-main">
+      <main className="gm-list-main" id="main-content">
         {saves.length === 0 ? (
           <div className="gm-empty">
             <Ghost size={48} className="gm-empty-icon" />

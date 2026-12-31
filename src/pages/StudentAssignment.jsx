@@ -234,8 +234,16 @@ export default function StudentAssignment() {
       <div className="sa-page sa-page--center">
         <div className="sa-error-card">
           <AlertCircle size={40} className="sa-error-icon" />
-          <h2 className="sa-error-title">Ups</h2>
+          <h2 className="sa-error-title">No pudimos abrir esta tarea</h2>
           <p className="sa-error-text">{error}</p>
+          <button
+            type="button"
+            className="sa-btn-join"
+            style={{ marginTop: "1.25rem" }}
+            onClick={() => navigate("/")}
+          >
+            Volver al inicio
+          </button>
         </div>
       </div>
     );

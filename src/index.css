@@ -227,3 +227,93 @@ a:focus:not(:focus-visible) {
   .socket-banner        { animation: none; }
   .socket-banner-dot    { animation: none; }
 }
+
+/* ===========================
+   ERROR BOUNDARY & 404 PAGE
+   =========================== */
+
+.eb-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem 1.25rem;
+  background: #FFF8F0;
+}
+
+.eb-card {
+  width: 100%;
+  max-width: 440px;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 24px;
+  padding: 2.5rem 2rem;
+  box-shadow: 0 12px 36px rgba(90, 14, 36, 0.08);
+}
+
+.eb-logo {
+  height: 52px;
+  width: auto;
+  margin-bottom: 1.25rem;
+}
+
+.eb-code {
+  font-size: 3rem;
+  font-weight: 800;
+  line-height: 1;
+  color: #5A0E24;
+  margin-bottom: 0.5rem;
+}
+
+.eb-title {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1E293B;
+  margin-bottom: 0.5rem;
+}
+
+.eb-text {
+  font-size: 0.9375rem;
+  color: #64748B;
+  margin-bottom: 1.75rem;
+}
+
+.eb-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.eb-btn-primary,
+.eb-btn-secondary {
+  width: 100%;
+  padding: 0.875rem 1.25rem;
+  border-radius: 12px;
+  font-size: 0.9375rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: transform 0.15s ease, background-color 0.15s ease, border-color 0.15s ease;
+}
+
+.eb-btn-primary {
+  background: #5A0E24;
+  color: #FFFFFF;
+  border: 1px solid #5A0E24;
+}
+
+.eb-btn-primary:hover {
+  background: #6F142E;
+  transform: translateY(-1px);
+}
+
+.eb-btn-secondary {
+  background: #FFFFFF;
+  color: #5A0E24;
+  border: 1px solid #CBD5E1;
+}
+
+.eb-btn-secondary:hover {
+  border-color: #5A0E24;
+  background: #FFF8F0;
+}

@@ -101,7 +101,7 @@ export default function AssignmentsPage() {
         </div>
       </nav>
 
-      <main className="ap-main">
+      <main className="ap-main" id="main-content">
         <div className="ap-header">
           <div className="ap-header-icon">
             <ClipboardList size={24} />

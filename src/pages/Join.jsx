@@ -76,7 +76,7 @@ export default function Join() {
 
   return (
     <>
-      <main className="join-page">
+      <main className="join-page" id="main-content">
         {/* Background decoration — plain CSS animations, no framer-motion/WAAPI overhead */}
         <div className="join-background">
           <div className="join-blob join-blob-1" />
@@ -191,6 +191,8 @@ export default function Join() {
                 onChange={(e) => setPin(e.target.value)}
                 onKeyDown={(e) => e.key === "Enter" && handleJoin()}
                 className="join-input join-input-pin"
+                inputMode="numeric"
+                pattern="[0-9]*"
                 maxLength={6}
                 autoComplete="off"
               />

@@ -33,7 +33,7 @@ export default function LandingPage() {
   return (
     <div className="landing-page">
       <Navbar />
-      <main>
+      <main id="main-content">
         <Hero />
         <Suspense fallback={<SectionLoader />}>
           <LazyFeatures />

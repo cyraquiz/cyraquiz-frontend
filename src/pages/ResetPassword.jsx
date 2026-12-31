@@ -159,7 +159,7 @@ export default function ResetPassword() {
                       type="button"
                       className="auth-toggle-password"
                       onClick={() => setShowPassword(!showPassword)}
-                      tabIndex={-1}
+                      aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -185,7 +185,7 @@ export default function ResetPassword() {
                       type="button"
                       className="auth-toggle-password"
                       onClick={() => setShowConfirm(!showConfirm)}
-                      tabIndex={-1}
+                      aria-label={showConfirm ? "Ocultar confirmación de contraseña" : "Mostrar confirmación de contraseña"}
                     >
                       {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>

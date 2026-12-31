@@ -174,7 +174,7 @@ export default function AuthModal() {
         aria-hidden={!isAuthModalOpen}
       >
         {isAuthModalOpen && <div className="auth-modal">
-              <button className="auth-modal-close" onClick={handleClose}>
+              <button className="auth-modal-close" onClick={handleClose} aria-label="Cerrar ventana">
                 <X size={24} />
               </button>
 
@@ -262,7 +262,7 @@ export default function AuthModal() {
                         type="button"
                         className="auth-toggle-password"
                         onClick={() => setShowPassword(!showPassword)}
-                        tabIndex={-1}
+                        aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                       >
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -302,7 +302,7 @@ export default function AuthModal() {
                         type="button"
                         className="auth-toggle-password"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        tabIndex={-1}
+                        aria-label={showConfirmPassword ? "Ocultar confirmación de contraseña" : "Mostrar confirmación de contraseña"}
                       >
                         {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>

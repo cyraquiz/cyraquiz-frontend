@@ -640,7 +640,7 @@ export default function HostGame() {
       <div className="hg-timer-track" aria-hidden="true">
         <div
           className={`hg-timer-fill${timerUrgency !== "normal" ? ` hg-timer-fill--${timerUrgency}` : ""}`}
-          style={{ width: `${timerPct}%` }}
+          style={{ transform: `scaleX(${Math.max(0, Math.min(1, timerPct / 100))})` }}
         />
       </div>
 
