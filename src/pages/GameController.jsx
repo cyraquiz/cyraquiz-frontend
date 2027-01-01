@@ -86,20 +86,32 @@ export default function GameController() {
     return () => socket.off("connect", rejoin);
   }, [pin, myName]);
 
-  // ─── Bloquear scroll del body cuando el alumno está respondiendo ───
+  // ─── Bloquear scroll del viewport en todas las pantallas activas del alumno ───
   useEffect(() => {
-    if (gameState === "answering") {
-      document.body.style.overflow = "hidden";
-      document.body.style.height = "100dvh";
+    const html = document.documentElement;
+    const body = document.body;
+    if (!showReview) {
+      window.scrollTo(0, 0);
+      html.style.overflow = "hidden";
+      html.style.overscrollBehavior = "none";
+      body.style.overflow = "hidden";
+      body.style.overscrollBehavior = "none";
+      body.style.height = "100dvh";
     } else {
-      document.body.style.overflow = "";
-      document.body.style.height = "";
+      html.style.overflow = "";
+      html.style.overscrollBehavior = "";
+      body.style.overflow = "";
+      body.style.overscrollBehavior = "";
+      body.style.height = "";
     }
     return () => {
-      document.body.style.overflow = "";
-      document.body.style.height = "";
+      html.style.overflow = "";
+      html.style.overscrollBehavior = "";
+      body.style.overflow = "";
+      body.style.overscrollBehavior = "";
+      body.style.height = "";
     };
-  }, [gameState]);
+  }, [gameState, showReview]);
 
   // Single fallback while in "result" state: waits 3.5 s so normal Socket.IO
   // transitions cause zero extra requests, then polls /game-state/:pin every 4 s.
@@ -635,7 +647,7 @@ export default function GameController() {
                 <button
                   key={n}
                   className="gc-scale-btn"
-                  onPointerDown={() => submitToServer(n)}
+                  onClick={() => submitToServer(n)}
                   aria-label={`Valoración ${n} de 5`}
                 >
                   {n}
@@ -692,7 +704,7 @@ export default function GameController() {
                   background: OPTION_BG[i],
                   boxShadow:  `inset 0 -7px 0 ${OPTION_SHADOW[i]}`,
                 }}
-                onPointerDown={() => handleOptionClick(opt)}
+                onClick={() => handleOptionClick(opt)}
                 aria-label={`Opción ${OPTION_LETTER[i]}`}
                 aria-pressed={isSelected || isChosen}
                 disabled={isLocked || isEliminated}
