@@ -77,7 +77,7 @@ export default function HostGame() {
   const players         = useMemo(() => location.state?.players || [], [location.state?.players]);
   const hostToken       = location.state?.hostToken;
   const questionsList   = useMemo(() => quizData?.questions || quizData?.questionsData || [], [quizData]);
-  const questionMusicUrl = location.state?.questionMusic || "/question.mp3";
+  const questionMusicUrl = location.state?.questionMusic || "/question.m4a";
   const speedMode          = location.state?.speedMode        || false;
   const examMode           = location.state?.examMode         || false;
   const tournamentMode     = location.state?.tournamentMode   || false;
@@ -131,6 +131,16 @@ export default function HostGame() {
 
   const [playCountdown, { stop: stopCountdown }] = useSound("/countdown.m4a",  { volume: 0.6 });
   const [playResultSound]                        = useSound("/result.mp3",      { volume: 0.7 });
+  const countdownAudioRef = useRef({ play: playCountdown, stop: stopCountdown });
+  const resultSoundRef    = useRef(playResultSound);
+
+  useEffect(() => {
+    countdownAudioRef.current = { play: playCountdown, stop: stopCountdown };
+  }, [playCountdown, stopCountdown]);
+
+  useEffect(() => {
+    resultSoundRef.current = playResultSound;
+  }, [playResultSound]);
 
   const hasQuestionMusic = !videoMode && !!questionMusicUrl && questionMusicUrl !== "none";
   const [playSelectedMusic, { stop: stopSelectedMusic }] = useSound(
@@ -165,14 +175,14 @@ export default function HostGame() {
 
   // ─── Countdown 3 → 0 → -1 ──────────────────────────
   useEffect(() => {
-    if (startCountdown === 3) playCountdown();
+    if (startCountdown === 3) countdownAudioRef.current.play();
     if (startCountdown >= 0) {
       const t = setTimeout(() => setStartCountdown(prev => prev - 1), 1000);
       return () => clearTimeout(t);
     } else {
-      stopCountdown();
+      countdownAudioRef.current.stop();
     }
-  }, [startCountdown, playCountdown, stopCountdown]);
+  }, [startCountdown]);
 
   // ─── Question music ─────────────────────────────────
   useEffect(() => {
@@ -198,9 +208,9 @@ export default function HostGame() {
   useEffect(() => {
     if (isShowingResult) {
       socket.emit("show_results", { roomCode, hostToken });
-      playResultSound();
+      resultSoundRef.current();
     }
-  }, [isShowingResult, roomCode, hostToken, playResultSound]);
+  }, [isShowingResult, roomCode, hostToken]);
 
   // ─── Keep live refs current ─────────────────────────
   useEffect(() => { statsRef.current = stats; }, [stats]);

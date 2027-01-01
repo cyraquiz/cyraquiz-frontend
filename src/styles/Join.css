@@ -46,32 +46,31 @@
 .join-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(80px);
   opacity: 0.32;
 }
 
 .join-blob-1 {
-  width: 600px;
-  height: 600px;
-  background: linear-gradient(135deg, oklch(0.26 0.14 14) 0%, oklch(0.72 0.09 72) 100%);
-  top: -200px;
-  left: -100px;
+  width: 740px;
+  height: 740px;
+  background: radial-gradient(circle, oklch(0.26 0.14 14) 0%, oklch(0.72 0.09 72 / 0.45) 42%, transparent 70%);
+  top: -260px;
+  left: -160px;
   animation: join-blob-1-float 20s ease-in-out infinite;
 }
 
 .join-blob-2 {
-  width: 500px;
-  height: 500px;
-  background: linear-gradient(135deg, oklch(0.88 0.06 72) 0%, oklch(0.72 0.09 72) 100%);
-  bottom: -150px;
-  right: -150px;
+  width: 640px;
+  height: 640px;
+  background: radial-gradient(circle, oklch(0.88 0.06 72) 0%, oklch(0.72 0.09 72 / 0.45) 42%, transparent 70%);
+  bottom: -210px;
+  right: -210px;
   animation: join-blob-2-float 25s ease-in-out infinite;
 }
 
 .join-blob-3 {
-  width: 400px;
-  height: 400px;
-  background: linear-gradient(135deg, oklch(0.32 0.14 14) 0%, oklch(0.26 0.14 14) 100%);
+  width: 540px;
+  height: 540px;
+  background: radial-gradient(circle, oklch(0.32 0.14 14) 0%, oklch(0.26 0.14 14 / 0.4) 45%, transparent 70%);
   top: 50%;
   left: 50%;
   transform: translate(-50%, -50%);
@@ -565,13 +564,12 @@
   }
 
   .join-blob {
-    filter: blur(60px);
-    opacity: 0.22;
+    opacity: 0.24;
   }
 
-  .join-blob-1 { width: 500px; height: 500px; }
-  .join-blob-2 { width: 400px; height: 400px; }
-  .join-blob-3 { width: 350px; height: 350px; }
+  .join-blob-1 { width: 580px; height: 580px; }
+  .join-blob-2 { width: 480px; height: 480px; }
+  .join-blob-3 { width: 420px; height: 420px; }
 
   .join-logo { height: 60px; }
 

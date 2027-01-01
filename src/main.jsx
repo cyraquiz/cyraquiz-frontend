@@ -50,6 +50,11 @@ const ResetPassword      = lazyWithReload(() => import("./pages/ResetPassword.js
 
 sessionStorage.removeItem("chunk_reload");
 
+const googleFontsLink = document.getElementById("google-fonts-css");
+if (googleFontsLink && googleFontsLink.rel !== "stylesheet") {
+  googleFontsLink.rel = "stylesheet";
+}
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
     <ErrorBoundary>

@@ -13,10 +13,10 @@ function Spinner() {
 }
 
 const MUSIC_PRESETS = [
-  { id: "/question.mp3",    label: "Clásica",    icon: "🎵" },
+  { id: "/question.m4a",    label: "Clásica",    icon: "🎵" },
   { id: "/lobby.m4a",       label: "Lobby",      icon: "🎶" },
-  { id: "/music-arcade.mp3",label: "Arcade",     icon: "⚡" },
-  { id: "/music-retro.mp3", label: "Retro",      icon: "🎸" },
+  { id: "/music-arcade.m4a",label: "Arcade",     icon: "⚡" },
+  { id: "/music-retro.m4a", label: "Retro",      icon: "🎸" },
   { id: "none",             label: "Sin música", icon: "🔇" },
 ];
 
@@ -55,7 +55,7 @@ export default function GameRoom() {
   const hostTokenRef = useRef(null);
 
   // Music selector
-  const [selectedMusic, setSelectedMusic] = useState("/question.mp3");
+  const [selectedMusic, setSelectedMusic] = useState("/question.m4a");
 
   // Power-ups mode state
   const [powerupPanelOpen,   setPowerupPanelOpen]   = useState(false);

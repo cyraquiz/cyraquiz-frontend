@@ -49,6 +49,7 @@ export default function GameController() {
   const finalResultsHandlerRef = useRef(null); // HTTP polling fallback
   const lastReactionRef      = useRef(0);     // rate-limit: 1 reaction per 2 s
   const podiumTimersRef      = useRef([]);
+  const pointerStartRef      = useRef(null);
 
   const [powerUpsEnabled, setPowerUpsEnabled] = useState(false);
   const [usedPowerups,    setUsedPowerups]    = useState({ fifty_fifty: false, double: false, shield: false });
@@ -111,10 +112,10 @@ export default function GameController() {
       body.style.overscrollBehavior = "";
       body.style.height = "";
     };
-  }, [gameState, showReview]);
+  }, [showReview]);
 
-  // Single fallback while in "result" state: waits 3.5 s so normal Socket.IO
-  // transitions cause zero extra requests, then polls /game-state/:pin every 4 s.
+  // Single fallback while in "result" state: waits 2 s so normal Socket.IO
+  // transitions cause zero extra requests, then polls /game-state/:pin every 2.5 s.
   useEffect(() => {
     if (gameState !== "result") return;
     let active = true;
@@ -137,8 +138,8 @@ export default function GameController() {
     const startTimer = window.setTimeout(() => {
       if (!active || hasGameOverRef.current) return;
       poll();
-      intervalId = window.setInterval(poll, 4000);
-    }, 3500);
+      intervalId = window.setInterval(poll, 2500);
+    }, 2000);
 
     return () => {
       active = false;
@@ -315,6 +316,23 @@ export default function GameController() {
       socket.off("tournament_round_result",  onTournamentRoundResult);
     };
   }, [myName, navigate, pin]);
+
+  const handleTapPointerDown = (e) => {
+    pointerStartRef.current = { x: e.clientX, y: e.clientY, id: e.pointerId };
+  };
+
+  const handleTapPointerUp = (e, cb) => {
+    const start = pointerStartRef.current;
+    pointerStartRef.current = null;
+    if (!start || start.id !== e.pointerId) return;
+    const dx = e.clientX - start.x;
+    const dy = e.clientY - start.y;
+    if (dx * dx + dy * dy <= 144) cb();
+  };
+
+  const handleTapPointerCancel = () => {
+    pointerStartRef.current = null;
+  };
 
   const handleOptionClick = (option) => {
     if (gameState !== "answering" || hasAnsweredRef.current) return;
@@ -647,7 +665,10 @@ export default function GameController() {
                 <button
                   key={n}
                   className="gc-scale-btn"
-                  onClick={() => submitToServer(n)}
+                  onPointerDown={handleTapPointerDown}
+                  onPointerUp={(e) => handleTapPointerUp(e, () => submitToServer(n))}
+                  onPointerCancel={handleTapPointerCancel}
+                  onClick={(e) => { if (e.detail === 0) submitToServer(n); }}
                   aria-label={`Valoración ${n} de 5`}
                 >
                   {n}
@@ -704,7 +725,10 @@ export default function GameController() {
                   background: OPTION_BG[i],
                   boxShadow:  `inset 0 -7px 0 ${OPTION_SHADOW[i]}`,
                 }}
-                onClick={() => handleOptionClick(opt)}
+                onPointerDown={handleTapPointerDown}
+                onPointerUp={(e) => handleTapPointerUp(e, () => handleOptionClick(opt))}
+                onPointerCancel={handleTapPointerCancel}
+                onClick={(e) => { if (e.detail === 0) handleOptionClick(opt); }}
                 aria-label={`Opción ${OPTION_LETTER[i]}`}
                 aria-pressed={isSelected || isChosen}
                 disabled={isLocked || isEliminated}

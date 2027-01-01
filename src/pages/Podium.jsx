@@ -5,6 +5,7 @@ import { Trophy, Star, Download, BarChart2 } from "lucide-react";
 import { socket } from "../socket";
 import { getAvatarSrc } from "../utils/avatars";
 import { exportResultsCSV } from "../utils/exportCsv";
+import { apiFetch } from "../utils/api";
 import confetti from "canvas-confetti";
 import useSound from "use-sound";
 import "../styles/Podium.css";
@@ -56,16 +57,22 @@ export default function Podium() {
     return () => { document.body.style.background = prev; };
   }, []);
 
+  const stopSoundsRef = useRef({ stopDrumroll, stopVictory1, stopVictory2 });
+
+  useEffect(() => {
+    stopSoundsRef.current = { stopDrumroll, stopVictory1, stopVictory2 };
+  }, [stopDrumroll, stopVictory1, stopVictory2]);
+
   useEffect(() => {
     return () => {
-      stopDrumroll();
-      stopVictory1();
-      stopVictory2();
+      stopSoundsRef.current.stopDrumroll();
+      stopSoundsRef.current.stopVictory1();
+      stopSoundsRef.current.stopVictory2();
       if (confettiRafRef.current) cancelAnimationFrame(confettiRafRef.current);
       timersRef.current.forEach(clearTimeout);
       timersRef.current = [];
     };
-  }, [stopDrumroll, stopVictory1, stopVictory2]);
+  }, []);
 
   const triggerConfetti = useCallback(() => {
     const duration = 3500;
@@ -81,6 +88,8 @@ export default function Podium() {
   }, []);
 
   const startAnimation = useCallback((tieDetected) => {
+    timersRef.current.forEach(clearTimeout);
+    timersRef.current = [];
     timersRef.current.push(setTimeout(() => setStep(1), 3000));
 
     if (tieDetected) {
@@ -95,14 +104,29 @@ export default function Podium() {
   useEffect(() => {
     let retryId = null;
     let stopId  = null;
+    let fallbackDelayId = null;
+    let fallbackIntervalId = null;
+    let active = true;
 
     const emitGameOver = () => socket.emit("game_over", { roomCode, hostToken });
+
+    const clearFallback = () => {
+      if (fallbackDelayId !== null) {
+        clearTimeout(fallbackDelayId);
+        fallbackDelayId = null;
+      }
+      if (fallbackIntervalId !== null) {
+        clearInterval(fallbackIntervalId);
+        fallbackIntervalId = null;
+      }
+    };
 
     const handleResults = (results) => {
       if (hasStartedRef.current) return;
       hasStartedRef.current = true;
       clearInterval(retryId);
       clearTimeout(stopId);
+      clearFallback();
 
       setSortedPlayers(results);
       const p1 = results[0];
@@ -142,6 +166,19 @@ export default function Podium() {
       setTeamResults(teams);
     };
 
+    const pollGameState = async () => {
+      if (!active || hasStartedRef.current) return;
+      try {
+        const res = await apiFetch(`/game-state/${roomCode}`);
+        if (!res.ok || !active || hasStartedRef.current) return;
+        const data = await res.json();
+        if (data.status === "over" && Array.isArray(data.players)) {
+          if (Array.isArray(data.teams)) setTeamResults(data.teams);
+          handleResults(data.players);
+        }
+      } catch { /* ignorar errores de red */ }
+    };
+
     socket.on("final_results", handleResults);
     socket.on("team_results",  handleTeamResults);
 
@@ -150,10 +187,17 @@ export default function Podium() {
     emitGameOver();
     retryId = setInterval(emitGameOver, 1000);
     stopId  = setTimeout(() => clearInterval(retryId), 15000);
+    fallbackDelayId = setTimeout(() => {
+      if (!active || hasStartedRef.current) return;
+      pollGameState();
+      fallbackIntervalId = setInterval(pollGameState, 2500);
+    }, 2500);
 
     return () => {
+      active = false;
       clearInterval(retryId);
       clearTimeout(stopId);
+      clearFallback();
       socket.off("final_results", handleResults);
       socket.off("team_results",  handleTeamResults);
     };

@@ -75,23 +75,22 @@
 .gc-blob {
   position: absolute;
   border-radius: 50%;
-  filter: blur(70px);
   opacity: 0.3;
 }
 
 .gc-blob-1 {
-  width: 400px; height: 400px;
-  background: linear-gradient(135deg, oklch(0.26 0.14 14) 0%, oklch(0.72 0.09 72) 100%);
-  top: -140px; left: -100px;
+  width: 520px; height: 520px;
+  background: radial-gradient(circle, oklch(0.26 0.14 14) 0%, oklch(0.72 0.09 72 / 0.45) 42%, transparent 70%);
+  top: -190px; left: -150px;
 }
 .gc-blob-2 {
-  width: 340px; height: 340px;
-  background: linear-gradient(135deg, oklch(0.88 0.06 72) 0%, oklch(0.72 0.09 72) 100%);
-  bottom: -120px; right: -100px;
+  width: 460px; height: 460px;
+  background: radial-gradient(circle, oklch(0.88 0.06 72) 0%, oklch(0.72 0.09 72 / 0.45) 42%, transparent 70%);
+  bottom: -170px; right: -150px;
 }
 .gc-blob-3 {
-  width: 280px; height: 280px;
-  background: linear-gradient(135deg, oklch(0.32 0.14 14) 0%, oklch(0.26 0.14 14) 100%);
+  width: 400px; height: 400px;
+  background: radial-gradient(circle, oklch(0.32 0.14 14) 0%, oklch(0.26 0.14 14 / 0.4) 45%, transparent 70%);
   top: 50%; left: 50%;
   transform: translate(-50%, -50%);
 }

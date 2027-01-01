@@ -33,6 +33,11 @@ if (id.includes('node_modules/qrcode')) return 'qr';
             id.includes('node_modules/scheduler') ||
             id.includes('node_modules/react-is/')
           ) return 'react-vendor';
+          if (
+            id.includes('node_modules/framer-motion') ||
+            id.includes('node_modules/motion-dom') ||
+            id.includes('node_modules/motion-utils')
+          ) return 'motion';
           if (id.includes('node_modules')) return 'vendor';
         },
       },
