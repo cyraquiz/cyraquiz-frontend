@@ -17,6 +17,10 @@ function extractYouTubeId(url) {
   return m ? m[1] : null;
 }
 
+function isSafeDrawingDataUrl(src) {
+  return typeof src === "string" && /^data:image\/(jpeg|png|webp);base64,[A-Za-z0-9+/=]+$/i.test(src);
+}
+
 const WC_COLORS = [
   "oklch(0.75 0.20 25)",
   "oklch(0.72 0.19 55)",
@@ -70,9 +74,9 @@ export default function HostGame() {
   const navigate     = useNavigate();
 
   const quizData        = location.state?.quizData;
-  const players         = location.state?.players || [];
+  const players         = useMemo(() => location.state?.players || [], [location.state?.players]);
   const hostToken       = location.state?.hostToken;
-  const questionsList   = quizData?.questions || quizData?.questionsData || [];
+  const questionsList   = useMemo(() => quizData?.questions || quizData?.questionsData || [], [quizData]);
   const questionMusicUrl = location.state?.questionMusic || "/question.mp3";
   const speedMode          = location.state?.speedMode        || false;
   const examMode           = location.state?.examMode         || false;
@@ -105,7 +109,6 @@ export default function HostGame() {
   const [videoPhase,           setVideoPhase]           = useState(videoMode ? "playing" : "idle");
 
   // Tournament state
-  const [bracket,              setBracket]              = useState([]);
   const [roundResults,         setRoundResults]         = useState(null); // null = no round over yet
   const [currentTRound,        setCurrentTRound]        = useState(1);
   const [questionsInRound,     setQuestionsInRound]     = useState(0);
@@ -126,27 +129,29 @@ export default function HostGame() {
   const videoQIndexRef = useRef(0);
   const handleNextRef  = useRef(null);
 
-  const [playCountdown, { stop: stopCountdown }] = useSound("/countdown.wav",  { volume: 0.6 });
+  const [playCountdown, { stop: stopCountdown }] = useSound("/countdown.m4a",  { volume: 0.6 });
   const [playResultSound]                        = useSound("/result.mp3",      { volume: 0.7 });
 
-  // Four music tracks — all hooks always called (Rules of Hooks)
-  const [playM1, { stop: stopM1 }] = useSound("/question.mp3", { volume: 0.4, loop: true });
-  const [playM2, { stop: stopM2 }] = useSound("/lobby.mp3",    { volume: 0.35, loop: true });
-  const [playM3, { stop: stopM3 }] = useSound("/music-arcade.mp3", { volume: 0.4, loop: true });
-  const [playM4, { stop: stopM4 }] = useSound("/music-retro.mp3",  { volume: 0.4, loop: true });
+  const hasQuestionMusic = !videoMode && !!questionMusicUrl && questionMusicUrl !== "none";
+  const [playSelectedMusic, { stop: stopSelectedMusic }] = useSound(
+    hasQuestionMusic ? questionMusicUrl : "/result.mp3",
+    {
+      volume: questionMusicUrl === "/lobby.m4a" ? 0.35 : 0.4,
+      loop: true,
+      soundEnabled: hasQuestionMusic,
+      preload: hasQuestionMusic,
+    }
+  );
 
   const playQuestionMusic = useCallback(() => {
-    stopM1(); stopM2(); stopM3(); stopM4();
-    if (questionMusicUrl === "none")               return;
-    if (questionMusicUrl === "/lobby.mp3")         { playM2(); return; }
-    if (questionMusicUrl === "/music-arcade.mp3")  { playM3(); return; }
-    if (questionMusicUrl === "/music-retro.mp3")   { playM4(); return; }
-    playM1();
-  }, [questionMusicUrl, playM1, playM2, playM3, playM4, stopM1, stopM2, stopM3, stopM4]);
+    stopSelectedMusic();
+    if (!hasQuestionMusic) return;
+    playSelectedMusic();
+  }, [hasQuestionMusic, playSelectedMusic, stopSelectedMusic]);
 
   const stopQuestionMusic = useCallback(() => {
-    stopM1(); stopM2(); stopM3(); stopM4();
-  }, [stopM1, stopM2, stopM3, stopM4]);
+    stopSelectedMusic();
+  }, [stopSelectedMusic]);
 
   const nextLocked      = useRef(false);
   const cancelModalRef  = useFocusTrap(showCancelModal);
@@ -264,7 +269,7 @@ export default function HostGame() {
       socket.off("update_stats",        onUpdateStats);
       socket.off("update_text_answers", onUpdateTextAnswers);
     };
-  }, [currentQuestionIndex, startCountdown, roomCode, activeQuestionsList, videoMode, videoPhase]);
+  }, [currentQuestionIndex, startCountdown, roomCode, activeQuestionsList, videoMode, videoPhase, hostToken, speedMode, tournamentMode]);
 
   // ─── Timer ──────────────────────────────────────────
   useEffect(() => {
@@ -290,7 +295,10 @@ export default function HostGame() {
 
   // ─── Draw It drawings ────────────────────────────────
   useEffect(() => {
-    const onDrawing = (drawing) => setDrawings(prev => [...prev, drawing]);
+    const onDrawing = (drawing) => {
+      if (!isSafeDrawingDataUrl(drawing?.imageData)) return;
+      setDrawings(prev => [...prev, drawing]);
+    };
     socket.on("drawing_received", onDrawing);
     return () => socket.off("drawing_received", onDrawing);
   }, []);
@@ -377,7 +385,7 @@ export default function HostGame() {
 
     return () => {
       if (videoPlayerRef.current?.destroy) {
-        try { videoPlayerRef.current.destroy(); } catch {}
+        try { videoPlayerRef.current.destroy(); } catch { /* ignore YT player error */ }
         videoPlayerRef.current = null;
       }
     };
@@ -393,7 +401,7 @@ export default function HostGame() {
       let t;
       try { t = videoPlayerRef.current.getCurrentTime(); } catch { return; }
       if (t >= nextQ.timestamp) {
-        try { videoPlayerRef.current.pauseVideo(); } catch {}
+        try { videoPlayerRef.current.pauseVideo(); } catch { /* ignore YT player error */ }
         const qIdx = videoQIndexRef.current;
         videoQIndexRef.current++;
         setCurrentQuestionIndex(qIdx);
@@ -412,7 +420,7 @@ export default function HostGame() {
       if (isLast) {
         handleNextRef.current?.();
       } else {
-        try { videoPlayerRef.current?.playVideo(); } catch {}
+        try { videoPlayerRef.current?.playVideo(); } catch { /* ignore YT player error */ }
         setIsShowingResult(false);
         setVideoPhase("playing");
       }
@@ -423,17 +431,14 @@ export default function HostGame() {
   // ─── Tournament socket listeners ──────────────────────
   useEffect(() => {
     if (!tournamentMode) return;
-    const onBracket = ({ bracket: b, round, questionsPerRound: qpr }) => {
-      setBracket(b);
+    const onBracket = ({ round }) => {
       setCurrentTRound(round);
     };
     const onRoundOver = (data) => {
       setRoundResults(data);
       if (data.isChampion) { setIsChampion(true); setChampion(data.champion); }
-      else { setBracket(data.nextBracket); }
     };
-    const onNextRound = ({ bracket: b, round }) => {
-      setBracket(b);
+    const onNextRound = ({ round }) => {
       setCurrentTRound(round);
       setRoundResults(null);
       setQuestionsInRound(0);
@@ -631,7 +636,7 @@ export default function HostGame() {
       <div className="hg-timer-track" aria-hidden="true">
         <div
           className={`hg-timer-fill${timerUrgency !== "normal" ? ` hg-timer-fill--${timerUrgency}` : ""}`}
-          style={{ width: `${timerPct}%` }}
+          style={{ transform: `scaleX(${Math.max(0, Math.min(1, timerPct / 100))})` }}
         />
       </div>
 
@@ -812,7 +817,7 @@ export default function HostGame() {
             )}
             {(isShowingResult || drawings.length > 0) && (
               <div className="hg-draw-gallery">
-                {drawings.map((d, i) => (
+                {drawings.filter((d) => isSafeDrawingDataUrl(d.imageData)).map((d, i) => (
                   <motion.div
                     key={i}
                     className="hg-draw-card"
@@ -1020,7 +1025,7 @@ export default function HostGame() {
                     const pb = b.correctPct ?? 101;
                     return pa - pb;
                   })
-                  .map((p, i) => {
+                  .map((p) => {
                     const pct = p.correctPct;
                     const level = pct === null ? "na" : pct < 40 ? "hard" : pct < 70 ? "medium" : "easy";
                     const emoji = { easy: "🟢", medium: "🟡", hard: "🔴", na: "⚪" }[level];

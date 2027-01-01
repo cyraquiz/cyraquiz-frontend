@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef, useCallback } from "react";
 import { createPortal } from "react-dom";
 import { useParams, useLocation, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -40,7 +40,7 @@ export default function GameController() {
   const [teamResults,     setTeamResults]     = useState(null); // team mode
   const [reviewData,      setReviewData]      = useState([]);
   const [showReview,      setShowReview]      = useState(false);
-  const questionTimeRef  = useRef(20);
+  const [questionTime, setQuestionTime] = useState(20);
   const ghostCaptureRef  = useRef([]);
   const questionLogRef   = useRef([]);
   const hasAnsweredRef       = useRef(false); // synchronous guard against double-submit
@@ -48,6 +48,7 @@ export default function GameController() {
   const hasGameOverRef       = useRef(false); // idempotent guard — server retries final_results
   const finalResultsHandlerRef = useRef(null); // HTTP polling fallback
   const lastReactionRef      = useRef(0);     // rate-limit: 1 reaction per 2 s
+  const podiumTimersRef      = useRef([]);
 
   const [powerUpsEnabled, setPowerUpsEnabled] = useState(false);
   const [usedPowerups,    setUsedPowerups]    = useState({ fifty_fifty: false, double: false, shield: false });
@@ -57,7 +58,6 @@ export default function GameController() {
   // Tournament state
   const [opponent,          setOpponent]          = useState(null); // { name, avatar }
   const [tournamentResult,  setTournamentResult]  = useState(null); // "advancing" | "eliminated"
-  const [tournamentRound,   setTournamentRound]   = useState(null);
 
   // Draw It
   const canvasRef       = useRef(null);
@@ -71,8 +71,6 @@ export default function GameController() {
   // Init draw canvas white background when draw question appears
   useEffect(() => {
     if (questionType !== "draw" || gameState !== "answering") return;
-    setHasDrawn(false);
-    setIsEraser(false);
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -103,33 +101,38 @@ export default function GameController() {
     };
   }, [gameState]);
 
-  // While in "result" state, poll the server every 1.5 s so that if
-  // final_results was missed (timing/socket issue) we get it on rejoin.
+  // Single fallback while in "result" state: waits 3.5 s so normal Socket.IO
+  // transitions cause zero extra requests, then polls /game-state/:pin every 4 s.
   useEffect(() => {
     if (gameState !== "result") return;
-    const id = setInterval(() => {
-      socket.emit("join_room", { roomCode: pin, playerName: myName });
-    }, 1500);
-    return () => clearInterval(id);
-  }, [gameState, pin, myName]);
+    let active = true;
+    let intervalId = null;
 
-  // HTTP polling fallback — completely independent of Socket.IO.
-  // Polls /game-state/:pin every 2 s while in "result" state.
-  // If game is over, calls onFinalResults directly.
-  useEffect(() => {
-    if (gameState !== "result") return;
-    const id = setInterval(async () => {
+    const poll = async () => {
+      if (!active || hasGameOverRef.current) return;
+      if (!socket.connected) socket.connect();
       try {
         const res = await apiFetch(`/game-state/${pin}`);
-        if (!res.ok) return;
+        if (!res.ok || !active) return;
         const data = await res.json();
         if (data.status === "over" && Array.isArray(data.players) && finalResultsHandlerRef.current) {
           finalResultsHandlerRef.current(data.players);
           if (Array.isArray(data.teams)) setTeamResults(data.teams);
         }
       } catch { /* ignorar errores de red */ }
-    }, 2000);
-    return () => clearInterval(id);
+    };
+
+    const startTimer = window.setTimeout(() => {
+      if (!active || hasGameOverRef.current) return;
+      poll();
+      intervalId = window.setInterval(poll, 4000);
+    }, 3500);
+
+    return () => {
+      active = false;
+      window.clearTimeout(startTimer);
+      if (intervalId !== null) window.clearInterval(intervalId);
+    };
   }, [gameState, pin]);
 
   // Game events
@@ -158,13 +161,15 @@ export default function GameController() {
         });
         const min = q.min ?? 0;
         const max = q.max ?? 100;
-        questionTimeRef.current = q.time || 20;
+        setQuestionTime(q.time || 20);
         hasAnsweredRef.current = false;
         setLockedAnswer(null);
         setCurrentOptions(q.options || []);
         setQuestionType(type);
         setSelectedOptions([]);
         setTextAnswer("");
+        setHasDrawn(false);
+        setIsEraser(false);
         setSliderValue(Math.round((min + max) / 2));
         setQuestionMeta({ min, max });
         setEliminatedOpts([]);
@@ -236,15 +241,17 @@ export default function GameController() {
       const isDoubleTie = p1 && p2 && p1.score === p2.score && p1.score > 0;
       setGameState("game_over");
       setReviewData([...questionLogRef.current]);
+      podiumTimersRef.current.forEach(clearTimeout);
+      podiumTimersRef.current = [];
       if (isTripleTie) {
-        setTimeout(() => setPodiumStep(3), 8000);
+        podiumTimersRef.current.push(setTimeout(() => setPodiumStep(3), 8000));
       } else if (isDoubleTie) {
-        setTimeout(() => setPodiumStep(1), 3000);
-        setTimeout(() => setPodiumStep(3), 8000);
+        podiumTimersRef.current.push(setTimeout(() => setPodiumStep(1), 3000));
+        podiumTimersRef.current.push(setTimeout(() => setPodiumStep(3), 8000));
       } else {
-        setTimeout(() => setPodiumStep(1), 3000);
-        setTimeout(() => setPodiumStep(2), 6000);
-        setTimeout(() => setPodiumStep(3), 10000);
+        podiumTimersRef.current.push(setTimeout(() => setPodiumStep(1), 3000));
+        podiumTimersRef.current.push(setTimeout(() => setPodiumStep(2), 6000));
+        podiumTimersRef.current.push(setTimeout(() => setPodiumStep(3), 10000));
       }
     };
 
@@ -259,13 +266,12 @@ export default function GameController() {
       else if (type === "double" || type === "shield") setArmedPowerup(type);
     };
 
-    const onTournamentOpponent = ({ opponent: opp, round }) => {
+    const onTournamentOpponent = ({ opponent: opp }) => {
       setOpponent(opp);
-      setTournamentRound(round);
       setTournamentResult(null); // clear result from previous round
     };
 
-    const onTournamentRoundResult = ({ result, round }) => {
+    const onTournamentRoundResult = ({ result }) => {
       setTournamentResult(result); // "advancing" | "eliminated"
     };
 
@@ -280,6 +286,12 @@ export default function GameController() {
     socket.on("tournament_round_result",  onTournamentRoundResult);
 
     return () => {
+      if (pendingSubmitRef.current) {
+        clearTimeout(pendingSubmitRef.current);
+        pendingSubmitRef.current = null;
+      }
+      podiumTimersRef.current.forEach(clearTimeout);
+      podiumTimersRef.current = [];
       socket.off("new_question",             onNewQuestion);
       socket.off("answer_result",            onAnswerResult);
       socket.off("reveal_results",           onRevealResults);
@@ -290,7 +302,7 @@ export default function GameController() {
       socket.off("tournament_opponent",      onTournamentOpponent);
       socket.off("tournament_round_result",  onTournamentRoundResult);
     };
-  }, [myName, navigate]);
+  }, [myName, navigate, pin]);
 
   const handleOptionClick = (option) => {
     if (gameState !== "answering" || hasAnsweredRef.current) return;
@@ -330,12 +342,12 @@ export default function GameController() {
     socket.emit("use_powerup", { roomCode: pin, playerName: myName, type });
   };
 
-  const handleReaction = (emoji) => {
+  const handleReaction = useCallback((emoji) => {
     const now = Date.now();
     if (now - lastReactionRef.current < 2000) return;
     lastReactionRef.current = now;
     socket.emit("send_reaction", { roomCode: pin, emoji });
-  };
+  }, [pin]);
 
   // ─── Power-up bar (visible during answering, option-based questions) ───
   const powerupBar = powerUpsEnabled && gameState === "answering" && currentOptions.length > 0
@@ -393,7 +405,7 @@ export default function GameController() {
         <>
           <div className="gc-play">
             <div className="gc-info-bar">Escribe tu respuesta</div>
-            <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTimeRef.current}s` }} /></div>
+            <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTime}s` }} /></div>
             <div className="gc-text-area">
               <input
                 className="gc-text-input"
@@ -497,7 +509,7 @@ export default function GameController() {
           <div className="gc-play gc-play--draw">
             <div className="gc-info-bar">✏️ Dibuja tu respuesta</div>
             <div className="gc-timer-track" aria-hidden="true">
-              <div className="gc-timer-fill" style={{ animationDuration: `${questionTimeRef.current}s` }} />
+              <div className="gc-timer-fill" style={{ animationDuration: `${questionTime}s` }} />
             </div>
 
             <div className="gc-draw-wrap">
@@ -568,7 +580,7 @@ export default function GameController() {
         <>
           <div className="gc-play">
             <div className="gc-info-bar">Desliza hasta tu respuesta</div>
-            <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTimeRef.current}s` }} /></div>
+            <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTime}s` }} /></div>
             <div className="gc-slider-area">
               <motion.div
                 className="gc-slider-value"
@@ -617,7 +629,7 @@ export default function GameController() {
         <>
           <div className="gc-play">
             <div className="gc-info-bar">Selecciona tu valoración</div>
-            <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTimeRef.current}s` }} /></div>
+            <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTime}s` }} /></div>
             <div className="gc-scale-grid" role="group" aria-label="Escala de valoración">
               {["1","2","3","4","5"].map((n) => (
                 <button
@@ -661,7 +673,7 @@ export default function GameController() {
             : "Elige tu respuesta"}
         </div>
 
-        <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTimeRef.current}s` }} /></div>
+        <div className="gc-timer-track" aria-hidden="true"><div className="gc-timer-fill" style={{ animationDuration: `${questionTime}s` }} /></div>
 
         {/* 2×2 or 1×2 button grid */}
         <div className={`gc-grid${currentOptions.length === 2 ? " gc-grid--2" : ""}`} role="group" aria-label="Opciones de respuesta">

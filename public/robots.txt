@@ -1,4 +1,17 @@
 User-agent: *
 Allow: /
+Disallow: /host
+Disallow: /edit/
+Disallow: /room/
+Disallow: /host-game/
+Disallow: /game/
+Disallow: /podium/
+Disallow: /reports/
+Disallow: /tareas
+Disallow: /asignacion/
+Disallow: /reset-password
+Disallow: /student/
+Disallow: /student-login
+Disallow: /student-history
 
 Sitemap: https://cyraquiz-frontend.vercel.app/sitemap.xml

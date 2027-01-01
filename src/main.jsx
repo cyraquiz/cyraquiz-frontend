@@ -6,7 +6,11 @@ import "./index.css";
 
 import { AuthProvider } from "./context/AuthContext.jsx";
 import AuthModal from "./components/auth/AuthModal.jsx";
+import ProtectedRoute from "./components/auth/ProtectedRoute.jsx";
 import { SocketBanner } from "./components/common/SocketBanner.jsx";
+import RouteMeta from "./components/common/RouteMeta.jsx";
+import ErrorBoundary from "./components/common/ErrorBoundary.jsx";
+import NotFound from "./pages/NotFound.jsx";
 import LandingPage from "./pages/LandingPage.jsx";
 import { Spinner } from "./components/common/Spinner.jsx";
 
@@ -44,35 +48,41 @@ const StudentAssignment  = lazyWithReload(() => import("./pages/StudentAssignmen
 const AssignmentsPage    = lazyWithReload(() => import("./pages/AssignmentsPage.jsx"));
 const ResetPassword      = lazyWithReload(() => import("./pages/ResetPassword.jsx"));
 
+sessionStorage.removeItem("chunk_reload");
+
 ReactDOM.createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <AuthProvider>
-      <BrowserRouter>
-        <a href="#main-content" className="skip-link">Saltar al contenido</a>
-        <Suspense fallback={<Spinner />}>
-          <Routes>
-            <Route path="/" element={<LandingPage />} />
-            <Route path="/join" element={<Join />} />
-            <Route path="/ghost" element={<GhostMode />} />
-            <Route path="/host" element={<Host />} />
-            <Route path="/student/lobby/:pin" element={<StudentLobby />} />
-            <Route path="/edit/:id" element={<EditQuiz />} />
-            <Route path="/room/:id" element={<GameRoom />} />
-            <Route path="/host-game/:roomCode" element={<HostGame />} />
-            <Route path="/game/:pin" element={<GameController />} />
-            <Route path="/podium/:roomCode" element={<Podium />} />
-            <Route path="/reports/:roomCode" element={<Reports />} />
-            <Route path="/asignacion/:token" element={<StudentAssignment />} />
-            <Route path="/tareas" element={<AssignmentsPage />} />
-            <Route path="/banco" element={<PublicBank />} />
-            <Route path="/reset-password" element={<ResetPassword />} />
-            <Route path="/student-login" element={<StudentAuth />} />
-            <Route path="/student-history" element={<StudentHistory />} />
-          </Routes>
-        </Suspense>
-        <AuthModal />
-        <SocketBanner />
-      </BrowserRouter>
-    </AuthProvider>
+    <ErrorBoundary>
+      <AuthProvider>
+        <BrowserRouter>
+          <RouteMeta />
+          <a href="#main-content" className="skip-link">Saltar al contenido</a>
+          <Suspense fallback={<Spinner />}>
+            <Routes>
+              <Route path="/" element={<LandingPage />} />
+              <Route path="/join" element={<Join />} />
+              <Route path="/ghost" element={<GhostMode />} />
+              <Route path="/host" element={<ProtectedRoute><Host /></ProtectedRoute>} />
+              <Route path="/student/lobby/:pin" element={<StudentLobby />} />
+              <Route path="/edit/:id" element={<ProtectedRoute><EditQuiz /></ProtectedRoute>} />
+              <Route path="/room/:id" element={<ProtectedRoute><GameRoom /></ProtectedRoute>} />
+              <Route path="/host-game/:roomCode" element={<ProtectedRoute><HostGame /></ProtectedRoute>} />
+              <Route path="/game/:pin" element={<GameController />} />
+              <Route path="/podium/:roomCode" element={<ProtectedRoute><Podium /></ProtectedRoute>} />
+              <Route path="/reports/:roomCode" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
+              <Route path="/asignacion/:token" element={<StudentAssignment />} />
+              <Route path="/tareas" element={<ProtectedRoute><AssignmentsPage /></ProtectedRoute>} />
+              <Route path="/banco" element={<PublicBank />} />
+              <Route path="/reset-password" element={<ResetPassword />} />
+              <Route path="/student-login" element={<StudentAuth />} />
+              <Route path="/student-history" element={<StudentHistory />} />
+              <Route path="*" element={<NotFound />} />
+            </Routes>
+          </Suspense>
+          <AuthModal />
+          <SocketBanner />
+        </BrowserRouter>
+      </AuthProvider>
+    </ErrorBoundary>
   </React.StrictMode>
 );

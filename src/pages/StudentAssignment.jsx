@@ -2,9 +2,10 @@ import { useState, useEffect } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { CheckCircle, AlertCircle, ChevronRight, User, BookOpen } from "lucide-react";
+import { resolveServerUrl } from "../utils/url";
 import "../styles/StudentAssignment.css";
 
-const API = import.meta.env.VITE_API_URL;
+const API = resolveServerUrl();
 
 function gradeAnswer(q, given) {
   if (!q.answer || ["poll", "scale"].includes(q.type)) return null;
@@ -233,8 +234,16 @@ export default function StudentAssignment() {
       <div className="sa-page sa-page--center">
         <div className="sa-error-card">
           <AlertCircle size={40} className="sa-error-icon" />
-          <h2 className="sa-error-title">Ups</h2>
+          <h2 className="sa-error-title">No pudimos abrir esta tarea</h2>
           <p className="sa-error-text">{error}</p>
+          <button
+            type="button"
+            className="sa-btn-join"
+            style={{ marginTop: "1.25rem" }}
+            onClick={() => navigate("/")}
+          >
+            Volver al inicio
+          </button>
         </div>
       </div>
     );

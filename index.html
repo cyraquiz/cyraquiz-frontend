@@ -3,26 +3,59 @@
   <head>
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/logo.svg" />
+    <link rel="apple-touch-icon" href="/logo.png" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <link rel="canonical" href="https://cyraquiz-frontend.vercel.app/" />
     <!-- dns-prefetch (no TCP): evita que un preconnect al servidor dormido de Render
          bloquee slots de conexión en Safari mientras carga el resto de la página -->
     <link rel="preload" as="image" href="/logo.svg" type="image/svg+xml" fetchpriority="high" />
-    <link rel="dns-prefetch" href="https://cyraquiz.onrender.com">
+    <link rel="dns-prefetch" href="https://cyraquiz-backend.onrender.com">
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <!-- Non-render-blocking: la página renderiza inmediatamente,
-         las fuentes hacen swap cuando llegan (font-display: swap) -->
-    <link rel="preload" as="style"
-      href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Poppins:wght@400;600;700&display=swap"
-      onload="this.onload=null;this.rel='stylesheet'">
-    <noscript>
-      <link rel="stylesheet"
-        href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Poppins:wght@400;600;700&display=swap">
-    </noscript>
-    <meta name="description" content="CYRAQuiz — Plataforma de quizzes interactivos en tiempo real para profesores y estudiantes. Crea, comparte y juega al instante." />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Montserrat:wght@300;400;500;600&family=Poppins:wght@400;600;700&display=swap" />
+    <meta name="description" content="Crea, comparte y juega quizzes interactivos en tiempo real con IA. Sin instalaciones ni cuentas obligatorias para estudiantes." />
     <meta name="theme-color" content="#5A0E24" />
     <meta name="color-scheme" content="light" />
-    <title>CYRAQuiz</title>
+    <meta name="robots" content="index, follow" />
+
+    <!-- Open Graph -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CYRAQuiz" />
+    <meta property="og:locale" content="es_MX" />
+    <meta property="og:url" content="https://cyraquiz-frontend.vercel.app/" />
+    <meta property="og:title" content="CYRAQuiz | Quizzes interactivos en tiempo real con IA" />
+    <meta property="og:description" content="Crea, comparte y juega quizzes interactivos en tiempo real con IA. Sin instalaciones ni cuentas obligatorias para estudiantes." />
+    <meta property="og:image" content="https://cyraquiz-frontend.vercel.app/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="CYRAQuiz — Quizzes interactivos en tiempo real con IA" />
+
+    <!-- Twitter Cards -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="CYRAQuiz | Quizzes interactivos en tiempo real con IA" />
+    <meta name="twitter:description" content="Crea, comparte y juega quizzes interactivos en tiempo real con IA. Sin instalaciones ni cuentas obligatorias para estudiantes." />
+    <meta name="twitter:image" content="https://cyraquiz-frontend.vercel.app/og-image.jpg" />
+
+    <title>CYRAQuiz | Quizzes interactivos en tiempo real con IA</title>
+
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@type": "WebApplication",
+        "name": "CYRAQuiz",
+        "url": "https://cyraquiz-frontend.vercel.app/",
+        "description": "Crea, comparte y juega quizzes interactivos en tiempo real con IA. Sin instalaciones ni cuentas obligatorias para estudiantes.",
+        "applicationCategory": "EducationalApplication",
+        "operatingSystem": "Web",
+        "inLanguage": "es",
+        "offers": {
+          "@type": "Offer",
+          "price": "0",
+          "priceCurrency": "USD"
+        }
+      }
+    </script>
   </head>
   <body>
     <div id="root"></div>

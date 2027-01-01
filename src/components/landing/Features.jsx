@@ -39,7 +39,7 @@ const featuredFeatures = [
 const secondaryFeatures = [
   {
     icon: <Palette size={20} />,
-    title: "+50 Avatares",
+    title: "12 Avatares",
     description: "Identidad visual única para cada estudiante.",
   },
   {

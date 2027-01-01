@@ -1,7 +1,8 @@
-import { Suspense } from "react";
+import { Suspense, useEffect } from "react";
 import Navbar from "../components/landing/Navbar";
 import Hero from "../components/landing/Hero";
 import { LazyFeatures, LazyHowItWorks, LazyContact, LazyFooter } from "../utils/lazyLoad";
+import { warmUpBackend } from "../utils/api";
 import "./LandingPage.css";
 
 // Fallback loading component
@@ -25,10 +26,14 @@ const SectionLoader = () => (
 );
 
 export default function LandingPage() {
+  useEffect(() => {
+    warmUpBackend();
+  }, []);
+
   return (
     <div className="landing-page">
       <Navbar />
-      <main>
+      <main id="main-content">
         <Hero />
         <Suspense fallback={<SectionLoader />}>
           <LazyFeatures />

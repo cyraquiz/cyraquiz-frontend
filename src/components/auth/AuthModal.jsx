@@ -1,9 +1,10 @@
-import { useState } from "react";
+import { useState, useEffect } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { X, Mail, Lock, Eye, EyeOff, CheckCircle, AlertCircle, KeyRound } from "lucide-react";
 import { useNavigate } from "react-router-dom";
 import { useAuth } from "../../context/AuthContext";
 import { apiFetch } from "../../utils/api";
+import { devError } from "../../utils/logger";
 import { useFocusTrap } from "../../hooks/useFocusTrap";
 import "./AuthModal.css";
 
@@ -21,6 +22,16 @@ export default function AuthModal() {
   const [error, setError] = useState("");
   const [successMsg, setSuccessMsg] = useState("");
   const [isLoading, setIsLoading] = useState(false);
+  const [isSlowServer, setIsSlowServer] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsSlowServer(false);
+      return;
+    }
+    const timer = window.setTimeout(() => setIsSlowServer(true), 4000);
+    return () => window.clearTimeout(timer);
+  }, [isLoading]);
 
   const resetForm = () => {
     setEmail("");
@@ -98,7 +109,7 @@ export default function AuthModal() {
         setError(data.error || "Credenciales incorrectas");
       }
     } catch (err) {
-      console.error(err);
+      devError(err);
       setError("No se pudo conectar con el servidor.");
     } finally {
       setIsLoading(false);
@@ -140,7 +151,7 @@ export default function AuthModal() {
         setError(data.error || "Error al registrar usuario");
       }
     } catch (err) {
-      console.error(err);
+      devError(err);
       setError("No se pudo conectar con el servidor.");
     } finally {
       setIsLoading(false);
@@ -164,7 +175,7 @@ export default function AuthModal() {
         aria-hidden={!isAuthModalOpen}
       >
         {isAuthModalOpen && <div className="auth-modal">
-              <button className="auth-modal-close" onClick={handleClose}>
+              <button className="auth-modal-close" onClick={handleClose} aria-label="Cerrar ventana">
                 <X size={24} />
               </button>
 
@@ -252,7 +263,7 @@ export default function AuthModal() {
                         type="button"
                         className="auth-toggle-password"
                         onClick={() => setShowPassword(!showPassword)}
-                        tabIndex={-1}
+                        aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                       >
                         {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -292,7 +303,7 @@ export default function AuthModal() {
                         type="button"
                         className="auth-toggle-password"
                         onClick={() => setShowConfirmPassword(!showConfirmPassword)}
-                        tabIndex={-1}
+                        aria-label={showConfirmPassword ? "Ocultar confirmación de contraseña" : "Mostrar confirmación de contraseña"}
                       >
                         {showConfirmPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                       </button>
@@ -329,7 +340,9 @@ export default function AuthModal() {
                   {isLoading ? (
                     <span className="auth-loading">
                       <div className="auth-spinner" />
-                      {authMode === 'login' ? 'Ingresando...'
+                      {isSlowServer
+                        ? 'Despertando servidor...'
+                        : authMode === 'login' ? 'Ingresando...'
                         : authMode === 'register' ? 'Registrando...'
                         : 'Enviando...'}
                     </span>

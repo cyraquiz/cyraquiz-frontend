@@ -14,7 +14,7 @@ function Spinner() {
 
 const MUSIC_PRESETS = [
   { id: "/question.mp3",    label: "Clásica",    icon: "🎵" },
-  { id: "/lobby.mp3",       label: "Lobby",      icon: "🎶" },
+  { id: "/lobby.m4a",       label: "Lobby",      icon: "🎶" },
   { id: "/music-arcade.mp3",label: "Arcade",     icon: "⚡" },
   { id: "/music-retro.mp3", label: "Retro",      icon: "🎸" },
   { id: "none",             label: "Sin música", icon: "🔇" },
@@ -44,7 +44,11 @@ export default function GameRoom() {
     questionsData: [],
   };
 
-  const [roomCode,    setRoomCode]    = useState(null);
+  const [roomCode] = useState(() => {
+    const buf = new Uint32Array(1);
+    crypto.getRandomValues(buf);
+    return (100000 + (buf[0] % 900000)).toString();
+  });
   const [players,     setPlayers]     = useState([]);
   const [isStarting,  setIsStarting]  = useState(false);
   const [confirmExit, setConfirmExit] = useState(false);
@@ -75,7 +79,7 @@ export default function GameRoom() {
   const [teamsConfirmed,   setTeamsConfirmed]   = useState(false);
   const [playerTeams,      setPlayerTeams]      = useState({}); // playerName -> {name, color}
 
-  const [playLobby, { stop: stopLobby }] = useSound("/lobby.mp3", {
+  const [playLobby, { stop: stopLobby }] = useSound("/lobby.m4a", {
     volume: 0.4,
     loop: true,
   });
@@ -86,12 +90,7 @@ export default function GameRoom() {
   }, [playLobby, stopLobby]);
 
   useEffect(() => {
-    const buf = new Uint32Array(1);
-    crypto.getRandomValues(buf);
-    const code = (100000 + (buf[0] % 900000)).toString();
-    setRoomCode(code);
-
-    const createRoom = () => socket.emit("create_room", code);
+    const createRoom = () => socket.emit("create_room", roomCode);
 
     if (socket.connected) {
       createRoom();
@@ -132,7 +131,7 @@ export default function GameRoom() {
       socket.off("player_joined");
       socket.off("team_updated");
     };
-  }, []);
+  }, [roomCode]);
 
   const activeTeams = PRESET_TEAMS.slice(0, teamCount).map((t, i) => ({
     ...t,
@@ -295,7 +294,7 @@ export default function GameRoom() {
       <main className="gr-main" id="main-content">
 
         <p className="gr-join-hint">
-          Escanea el QR o entra en <strong>cyraquiz.com/join</strong>:
+          Escanea el QR o entra en <strong>{window.location.host}/join</strong>:
         </p>
 
         {/* QR + PIN — side by side */}
@@ -303,7 +302,7 @@ export default function GameRoom() {
           <div className="gr-qr" aria-label="Código QR para unirse">
             {roomCode ? (
               <QRCodeSVG
-                value={`${/^(\d{1,3}\.){3}\d{1,3}/.test(window.location.hostname) || window.location.hostname === "localhost" ? `http://${window.location.host}` : window.location.origin}/join?pin=${roomCode}`}
+                value={`${window.location.origin}/join?pin=${roomCode}`}
                 size={148}
                 bgColor="transparent"
                 fgColor="oklch(0.22 0.03 252)"

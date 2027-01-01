@@ -19,12 +19,12 @@ export default function ResetPassword() {
   const [success, setSuccess] = useState(false);
 
   useEffect(() => {
-    const params = new URLSearchParams(window.location.hash.slice(1));
-    const token = params.get("access_token");
-    const type = params.get("type");
-    if (token && type === "recovery") {
+    const params = new URLSearchParams(window.location.search);
+    const token = params.get("token");
+    if (token) {
       setAccessToken(token);
       setIsValidToken(true);
+      window.history.replaceState(null, "", window.location.pathname);
     } else {
       setIsValidToken(false);
     }
@@ -45,7 +45,7 @@ export default function ResetPassword() {
     try {
       const response = await apiFetch("/auth/update-password", {
         method: "POST",
-        body: JSON.stringify({ access_token: accessToken, new_password: password }),
+        body: JSON.stringify({ token: accessToken, new_password: password }),
       });
       const data = await response.json();
       if (response.ok) {
@@ -159,7 +159,7 @@ export default function ResetPassword() {
                       type="button"
                       className="auth-toggle-password"
                       onClick={() => setShowPassword(!showPassword)}
-                      tabIndex={-1}
+                      aria-label={showPassword ? "Ocultar contraseña" : "Mostrar contraseña"}
                     >
                       {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>
@@ -185,7 +185,7 @@ export default function ResetPassword() {
                       type="button"
                       className="auth-toggle-password"
                       onClick={() => setShowConfirm(!showConfirm)}
-                      tabIndex={-1}
+                      aria-label={showConfirm ? "Ocultar confirmación de contraseña" : "Mostrar confirmación de contraseña"}
                     >
                       {showConfirm ? <EyeOff size={18} /> : <Eye size={18} />}
                     </button>

@@ -20,21 +20,19 @@ export default function Contact() {
     });
   };
 
-  const handleSubmit = async (e) => {
+  const handleSubmit = (e) => {
     e.preventDefault();
     setIsSubmitting(true);
 
-    // Simular envío (aquí conectarías con tu backend)
-    setTimeout(() => {
-      setIsSubmitting(false);
-      setIsSubmitted(true);
-      setFormData({ name: "", email: "", subject: "", message: "" });
+    const subject = encodeURIComponent(formData.subject.trim() || "Consulta desde CYRAQuiz");
+    const body = encodeURIComponent(
+      `Nombre: ${formData.name.trim()}\nCorreo: ${formData.email.trim()}\n\n${formData.message.trim()}`
+    );
+    window.location.href = `mailto:contacto@cyraquiz.com?subject=${subject}&body=${body}`;
 
-      // Reset success message after 5 seconds
-      setTimeout(() => {
-        setIsSubmitted(false);
-      }, 5000);
-    }, 1500);
+    setIsSubmitting(false);
+    setIsSubmitted(true);
+    setFormData({ name: "", email: "", subject: "", message: "" });
   };
 
   const contactInfo = [
@@ -48,7 +46,7 @@ export default function Contact() {
       icon: <MessageSquare size={24} />,
       title: "Soporte",
       value: "Respuesta en menos de 24h",
-      href: "#",
+      href: "mailto:contacto@cyraquiz.com?subject=Soporte%20CYRAQuiz",
     },
   ];
 
@@ -138,8 +136,19 @@ export default function Contact() {
                 transition={{ duration: 0.5 }}
               >
                 <CheckCircle size={48} />
-                <h3>¡Mensaje enviado con éxito!</h3>
-                <p>Te responderemos a la brevedad posible.</p>
+                <h3>Abrimos tu correo</h3>
+                <p>
+                  Completa el envío desde tu app de correo, o escríbenos directo a{" "}
+                  <a href="mailto:contacto@cyraquiz.com">contacto@cyraquiz.com</a>.
+                </p>
+                <button
+                  type="button"
+                  className="form-submit-button"
+                  style={{ marginTop: "1rem" }}
+                  onClick={() => setIsSubmitted(false)}
+                >
+                  Escribir otro mensaje
+                </button>
               </motion.div>
             ) : (
               <form className="contact-form" onSubmit={handleSubmit}>

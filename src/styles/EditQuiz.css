@@ -502,7 +502,7 @@
   border-radius: 8px;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -528,7 +528,7 @@
   border-radius: 8px;
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -589,7 +589,7 @@
   font-family: var(--font-heading);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
 }
 
 .eq-btn-confirm-cancel:hover {
@@ -758,7 +758,7 @@
   background: #FAFAFA;
   border: 2px solid transparent;
   border-radius: 12px;
-  transition: all 0.18s ease;
+  transition: transform 0.18s ease, opacity 0.18s ease, background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, box-shadow 0.18s ease;
 }
 
 .eq-option:hover {
@@ -789,7 +789,7 @@
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
 }
 
@@ -853,7 +853,7 @@
   border: 1.5px solid #E0E0E0;
   border-radius: 8px;
   cursor: pointer;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   white-space: nowrap;
   font-family: var(--font-heading);
 }
@@ -1445,7 +1445,7 @@
   font-family: var(--font-heading);
   color: var(--text-muted);
   cursor: pointer;
-  transition: all 0.15s;
+  transition: transform 0.15s, opacity 0.15s, background-color 0.15s, border-color 0.15s, color 0.15s, box-shadow 0.15s;
 }
 .eq-ai-tab--active {
   background: oklch(0.55 0.22 300);
@@ -1656,7 +1656,7 @@
   font-family: var(--font-heading);
   color: oklch(0.50 0.18 300);
   cursor: pointer;
-  transition: all 0.14s;
+  transition: transform 0.14s, opacity 0.14s, background-color 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
 }
 .eq-ai-count-chip--active {
   background: oklch(0.55 0.22 300);
@@ -1700,7 +1700,7 @@
   font-family: var(--font-heading);
   color: oklch(0.55 0.15 300);
   cursor: pointer;
-  transition: all 0.14s;
+  transition: transform 0.14s, opacity 0.14s, background-color 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
 }
 .eq-ai-type-chip--active {
   background: oklch(0.55 0.22 300);
@@ -1736,7 +1736,7 @@
   cursor: pointer;
   background: var(--border-subtle);
   color: var(--text-muted);
-  transition: all 0.14s;
+  transition: transform 0.14s, opacity 0.14s, background-color 0.14s, border-color 0.14s, color 0.14s, box-shadow 0.14s;
 }
 .eq-difficulty-btn--easy.eq-difficulty-btn--active {
   background: oklch(0.94 0.08 150);
@@ -1830,7 +1830,7 @@
   color: var(--text-muted);
   cursor: pointer;
   border-radius: 6px;
-  transition: all 0.15s ease;
+  transition: transform 0.15s ease, opacity 0.15s ease, background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, box-shadow 0.15s ease;
   flex-shrink: 0;
 }
 

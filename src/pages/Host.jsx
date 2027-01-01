@@ -9,6 +9,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { apiFetch, apiUpload } from "../utils/api";
+import { devError } from "../utils/logger";
 import { Toast } from "../components/common/Toast";
 import { Spinner } from "../components/common/Spinner";
 import "../styles/Host.css";
@@ -69,12 +70,16 @@ export default function Host() {
   }, []);
 
   useEffect(() => {
+    let redirectTimer = null;
     const handleExpired = () => {
       showToast("Tu sesión ha expirado. Inicia sesión de nuevo.", "error");
-      setTimeout(() => { logout(); navigate("/"); }, 2500);
+      redirectTimer = window.setTimeout(() => { logout(); navigate("/"); }, 2500);
     };
     window.addEventListener("auth:expired", handleExpired);
-    return () => window.removeEventListener("auth:expired", handleExpired);
+    return () => {
+      window.removeEventListener("auth:expired", handleExpired);
+      if (redirectTimer !== null) window.clearTimeout(redirectTimer);
+    };
   }, [showToast, logout, navigate]);
 
   useEffect(() => {
@@ -103,13 +108,13 @@ export default function Host() {
           );
         }
       } catch (err) {
-        console.error("Error cargando quizzes:", err);
+        devError("Error cargando quizzes:", err);
       } finally {
         setIsFetching(false);
       }
     };
     fetchQuizzes();
-  }, []);
+  }, [getUser]);
 
   const deferredSearch = useDeferredValue(searchTerm);
 
@@ -169,7 +174,7 @@ export default function Host() {
       if (data.success) {
         let titleFallback = textContent.trim().slice(0, 50);
         if (aiMode === "url") {
-          try { titleFallback = new URL(textContent.trim()).hostname; } catch {}
+          try { titleFallback = new URL(textContent.trim()).hostname; } catch { /* URL inválida, usa fallback */ }
         }
         const newQuiz = {
           id: Date.now(),
@@ -184,7 +189,7 @@ export default function Host() {
         showToast(data.error || "Error al generar preguntas con IA", "error");
       }
     } catch (error) {
-      console.error(error);
+      devError(error);
       showToast("No se pudo conectar con el servidor.", "error");
     } finally {
       setLoading(false);
@@ -217,7 +222,7 @@ export default function Host() {
         showToast(data.error || "Error al crear tarea", "error");
       }
     } catch (err) {
-      console.error(err);
+      devError(err);
       showToast("Error al crear tarea", "error");
     } finally {
       setAssignmentLoading(false);
@@ -249,7 +254,7 @@ export default function Host() {
         showToast(data.error || "Error al generar preguntas con IA", "error");
       }
     } catch (error) {
-      console.error(error);
+      devError(error);
       showToast("No se pudo conectar con el servidor. Verifica que el backend esté activo.", "error");
     } finally {
       setLoading(false);
@@ -271,7 +276,7 @@ export default function Host() {
         showToast("Error al cambiar el estado de publicación", "error");
       }
     } catch (err) {
-      console.error(err);
+      devError(err);
       showToast("Error de conexión", "error");
     }
   };
@@ -286,7 +291,7 @@ export default function Host() {
         showToast("Examen eliminado correctamente");
       }
     } catch (err) {
-      console.error(err);
+      devError(err);
     }
   };
 

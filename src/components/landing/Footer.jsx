@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { useNavigate } from "react-router-dom";
-import { Mail, Heart, MessageCircle, Globe, Share2 } from "lucide-react";
+import { Mail, Heart } from "lucide-react";
 import "./Footer.css";
 
 export default function Footer() {
@@ -10,28 +10,17 @@ export default function Footer() {
   const footerLinks = {
     producto: [
       { label: "Características", href: "#features" },
-      { label: "Cómo Funciona", href: "#how-it-works" },
-      { label: "Precios", href: "#" },
-      { label: "Casos de Uso", href: "#" },
+      { label: "Cómo funciona", href: "#how-it-works" },
+      { label: "Unirse a un quiz", href: "/join" },
+      { label: "Banco público", href: "/banco" },
     ],
-    recursos: [
-      { label: "Documentación", href: "#" },
-      { label: "Tutoriales", href: "#" },
-      { label: "Blog", href: "#" },
-      { label: "Centro de Ayuda", href: "#" },
-    ],
-    empresa: [
-      { label: "Acerca de", href: "#" },
-      { label: "Contacto", href: "#contact" },
-      { label: "Carreras", href: "#" },
-      { label: "Privacidad", href: "#" },
+    contacto: [
+      { label: "Formulario", href: "#contact" },
+      { label: "contacto@cyraquiz.com", href: "mailto:contacto@cyraquiz.com" },
     ],
   };
 
   const socialLinks = [
-    { icon: <MessageCircle size={20} />, href: "#", label: "Twitter" },
-    { icon: <Globe size={20} />, href: "#", label: "GitHub" },
-    { icon: <Share2 size={20} />, href: "#", label: "LinkedIn" },
     { icon: <Mail size={20} />, href: "mailto:contacto@cyraquiz.com", label: "Email" },
   ];
 
@@ -73,8 +62,6 @@ export default function Footer() {
                   aria-label={social.label}
                   whileHover={{ scale: 1.1, y: -2 }}
                   whileTap={{ scale: 0.95 }}
-                  target="_blank"
-                  rel="noopener noreferrer"
                 >
                   {social.icon}
                 </motion.a>
@@ -96,7 +83,10 @@ export default function Footer() {
                         href={link.href}
                         className="footer-link"
                         onClick={(e) => {
-                          if (link.href.startsWith("#")) {
+                          if (link.href.startsWith("/")) {
+                            e.preventDefault();
+                            navigate(link.href);
+                          } else if (link.href.startsWith("#")) {
                             e.preventDefault();
                             scrollToSection(link.href);
                           }
